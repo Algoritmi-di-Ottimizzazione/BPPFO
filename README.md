@@ -53,6 +53,7 @@ For a detailed analysis, please refer to the [Technical Report (PDF)](docs/repor
 
 ## 👥 Authors
 * **[Raffaele Cimino]** - *Student ID: 230564* - [GitHub](https://github.com/Rafxf04)
+* **[Gianluca Scollo]** - *Student ID: 187575* - [GitHub](https://github.com/GianlucaScollo)
 
 ---
 *Academic project developed for study purposes.*
