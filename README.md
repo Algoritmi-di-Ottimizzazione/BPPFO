@@ -1,6 +1,6 @@
 # 📦 BPPFO Optimization Solver Framework
 
-> University exam project for the course *[Course Name, e.g., Operations Research / Combinatorial Optimization]* at *[University Name]*.
+> University exam project for the course *[Algoritmi di Ottimizzazione]* at *[University Of Modena and Reggio Emilia (UNIMORE)]*.
 
 [![Python/AMPL/GAMS](https://img.shields.io/badge/Language-AMPL%20%2F%20Python-blue)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
