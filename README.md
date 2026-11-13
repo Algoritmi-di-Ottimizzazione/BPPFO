@@ -13,7 +13,7 @@ This repository contains the study, mathematical modeling, and computational imp
 The project explores and compares several solution methods:
 * **Mathematical Models:** Mixed-Integer Linear Programming (MILP) formulations.
 * **Solvers:** Tests performed using solvers such as:
-  * *[Insert solvers used, e.g., CPLEX / Gurobi / GLPK / CBC via NEOS Server]*
+  * *[CP-SAT (OR-TOOLS)/ Gurobi]*
 * **Heuristics / Metaheuristics:** *(If applicable, e.g., greedy algorithms or custom heuristics for upper bounds).*
 
 ## 📂 Repository Structure
@@ -52,7 +52,7 @@ Tests conducted across different instance sizes allowed for the comparison of:
 For a detailed analysis, please refer to the [Technical Report (PDF)](docs/report.pdf) included in the `docs` folder.
 
 ## 👥 Authors
-* **[Your Name and Surname]** - *Student ID: XXXXXX* - [GitHub](https://github.com/your-username)
+* **[Raffaele Cimino]** - *Student ID: 230564* - [GitHub](https://github.com/Rafxf04)
 
 ---
 *Academic project developed for study purposes.*
