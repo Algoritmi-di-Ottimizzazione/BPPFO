@@ -14,7 +14,7 @@ The project explores and compares several solution methods:
 * **Mathematical Models:** Mixed-Integer Linear Programming (MILP) formulations.
 * **Solvers:** Tests performed using solvers such as:
   * *[CP-SAT (OR-TOOLS)/ Gurobi]*
-* **Heuristics / Metaheuristics:** *(If applicable, e.g., greedy algorithms or custom heuristics for upper bounds).*
+* **Heuristics / Metaheuristics:** *(First-Fit and Best-Upper-First-Fit heuristics for upper bounds).*
 
 ## 📂 Repository Structure
 ```text
