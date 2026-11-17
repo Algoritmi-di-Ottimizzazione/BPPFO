@@ -16,7 +16,7 @@ class Instance:
 @dataclass
 class Result:
     solver: str
-    value: float = -1.0        # number of bins in the best solution found (-1.0 = no solution)
-    bound: float = -1.0        # lower bound found by the solver (-1.0 = not available)
-    status: str = ""
+    sol_n_bin: float = -1.0      # number of bins in the best solution found (-1.0 = no solution)
+    l_bound: float = -1.0        # lower bound found by the solver (-1.0 = not available)
+    status: str = "None"         # unknown
     time: float = 0.0

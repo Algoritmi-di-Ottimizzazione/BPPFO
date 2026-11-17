@@ -29,19 +29,17 @@ def L2(I):
 def first_fit(I, order=None):
     """Pack elements into the first feasible bin according to the given order."""
     order = order or range(I.n_elements)
-    bins = []  # each bin is a list of [load, minimum fragility, [item indexes]]
-    for el in order: # based on the given order, takes one element at a time
-        for b in bins: # try if element el can fit in any existing bin
-            # check if the element fits in the current bin: 
-            # weight of the element + weight already in the bin <= min(fragility of the bin, fragility of the element)
+    bins = []  #List of bin[bin_weight, minimum_fragility, [item indexes]]
+    for el in order: 
+        for b in bins: #Try to fit the current element into the existing bins otherwise use a new bin
             if b[0] + I.weight[el] <= min(b[1], I.fragility[el]):
                 b[0] += I.weight[el] 
                 b[1] = min(b[1], I.fragility[el]) 
                 b[2].append(el)
                 break
-        else: # if no existing bin could accommodate the element create a new bin for it
+        else:
             bins.append([I.weight[el], I.fragility[el], [el]])
-    return [b[2] for b in bins] # return only the lists of items (excluding load and fragility)
+    return [b[2] for b in bins] #Returns the bins' composition solution
 
 
 def best_upper(I):
