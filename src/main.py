@@ -5,7 +5,7 @@ Use:
   python main.py INSTANCE.BPPFI [other ...] [--solvers gurobi cpsat] [--time 120] [--no-warm]
 """
 
-import argparse, math, time
+import argparse, math, os
 
 from utilities import check, read_bppfi, gap
 from solvers import solve_gurobi, solve_cpsat, best_upper
@@ -39,11 +39,15 @@ def run_instance(path, args):
     ub = len(bf_sol)                     # Upper bound produced by best upper solution     
     assert check(bppfi, bf_sol), "First Fit returned an invalid solution"
 
-    # Calculation using the specified solvers of the solution for the given instance
+    # Setting parameters for the solvers
     warm = None if args.no_warm else bf_sol
+    lb_warm = None if args.no_lb else lb
+    threads = args.threads if (args.threads > 0) else (os.cpu_count() or 1)
+    
+    # Calculation using the specified solvers of the solution for the given instance
     for name in args.solvers:
         try:
-            results.append(SOLVER[name](bppfi, time_limit=args.time, warm=warm, lb=lb))
+            results.append(SOLVER[name](bppfi, time_limit=args.time, warm=warm, lb=lb_warm, workers=threads))
         except ImportError as e:
             print(f"[{name}] not available ({e})")
 
@@ -62,8 +66,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("instances", nargs="+")
     ap.add_argument("--solvers", nargs="*", default=["gurobi", "cpsat"], choices=list(SOLVER))
-    ap.add_argument("--time", type=int, default=120, help="seconds for each solver")
+    ap.add_argument("--time", type=int, default=180, help="seconds for each solver")
     ap.add_argument("--no-warm", action="store_true", help="do not pass the warm start to the solvers")
+    ap.add_argument("--no-lb", action="store_true", help="do not pass the lower bound to the solvers")
+    ap.add_argument("--threads", type=int, default=0, help="same number of threads for every solver")
     args = ap.parse_args()
     
     for p in args.instances: 

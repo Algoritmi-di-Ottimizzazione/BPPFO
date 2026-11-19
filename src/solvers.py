@@ -1,4 +1,4 @@
-import os, time
+import time
 
 from models import Result
 
@@ -71,7 +71,7 @@ def warm_values(n_elements, warm):
 
 # ---------------------
 
-def solve_gurobi(I, time_limit=300, warm=None, lb=None, log=False):
+def solve_gurobi(I, time_limit=300, warm=None, lb=None, log=False, workers=1):
     """Solves the compact BPPFO formulation using Gurobi.
 
     Builds and optimizes the 0-1 Integer Linear Programming (ILP) model:
@@ -87,6 +87,7 @@ def solve_gurobi(I, time_limit=300, warm=None, lb=None, log=False):
         warm (list[list[int]], optional): Feasible initial solution for MIP start. Defaults to None.
         lb (float, optional): Valid lower bound to prune the search space. Defaults to None.
         log (bool, optional): Whether to display Gurobi solver output. Defaults to False.
+        workers (int, optional): Number of parallel threads for Gurobi (defaults 1 or to CPU count).
 
     Returns:
         Result: Solution summary containing solver name, best objective value,
@@ -105,6 +106,7 @@ def solve_gurobi(I, time_limit=300, warm=None, lb=None, log=False):
 
     m = gp.Model("bppfo")
     m.Params.TimeLimit = time_limit
+    m.Params.Threads = workers or 1
     m.Params.OutputFlag = int(log)
 
     # y[i] = 1 if item i is chosen as bin leader (smallest fragility item)
@@ -127,11 +129,13 @@ def solve_gurobi(I, time_limit=300, warm=None, lb=None, log=False):
     for (j, i) in x.keys():
         m.addConstr(x[j, i] <= y[i])
 
-    # Valid lower bound cut
+    # Apply lower bound cut
     if lb: m.addConstr(y.sum() >= lb)
 
-    # Inject complete MIP warm start
+    # Inject complete MIP warm start + heuristic upper bound cut
     if warm:
+        m.addConstr(y.sum() <= len(warm))
+
         val_y, val_x = warm_values(n, warm)
         for i in range(n): y[i].Start = val_y[i]
         for k, v in x.items(): v.Start = val_x[k]
@@ -148,7 +152,7 @@ def solve_gurobi(I, time_limit=300, warm=None, lb=None, log=False):
 
 # ---------------------
 
-def solve_cpsat(I, time_limit=300, workers=None, warm=None, lb=None, log=False):
+def solve_cpsat(I, time_limit=300, warm=None, lb=None, log=False, workers=1):
     """Solves the compact BPPFO formulation using OR-Tools CP-SAT.
 
     Formulates and solves the problem as a Constraint Programming (CP) model:
@@ -162,10 +166,10 @@ def solve_cpsat(I, time_limit=300, workers=None, warm=None, lb=None, log=False):
     Args:
         I (Instance): Problem instance containing sorted weights and fragilities.
         time_limit (int, optional): Maximum solver execution time in seconds. Defaults to 300.
-        workers (int, optional): Number of parallel search workers (defaults to CPU count or 8).
         warm (list[list[int]], optional): Feasible initial solution for hints and UB cutoff. Defaults to None.
         lb (float, optional): Valid lower bound to prune the search space. Defaults to None.
         log (bool, optional): Whether to print CP-SAT search progress. Defaults to False.
+        workers (int, optional): Number of parallel search workers (defaults 1 or to CPU count).
 
     Returns:
         Result: Solution summary containing solver name, best objective value,
@@ -202,19 +206,20 @@ def solve_cpsat(I, time_limit=300, workers=None, warm=None, lb=None, log=False):
     for (j, i), v in x.items():
         m.AddImplication(v, y[i])
 
-    # Apply lower bound and heuristic upper bound cuts
+    # Apply lower bound cut
     if lb: m.Add(sum(y) >= lb)
-    if warm: m.Add(sum(y) <= len(warm))
     
-    # Inject complete search hints
+    # Inject complete search hints + heuristic upper bound cut
     if warm:
+        m.Add(sum(y) <= len(warm))
+
         val_y, val_x = warm_values(n, warm)
         for i in range(n): m.AddHint(y[i], val_y[i])
         for k, v in x.items(): m.AddHint(v, val_x[k])
     
     s = cp_model.CpSolver()
     s.parameters.max_time_in_seconds = time_limit
-    s.parameters.num_workers = workers or os.cpu_count() or 8
+    s.parameters.num_workers = workers or 1
     s.parameters.log_search_progress = log
     st = s.Solve(m)
 
