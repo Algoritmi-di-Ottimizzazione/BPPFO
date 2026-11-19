@@ -2,16 +2,21 @@
 BPPFO - read instances, compute bounds, heuristics, and solve with Gurobi / CP-SAT.
 
 Use:
-  python main.py INSTANCE.BPPFI [other ...] [--solvers gurobi cpsat] [--time 120] [--no-warm]
+  python main.py INSTANCE.BPPFI [other ...] [--solvers gurobi cpsat gurobi_opt cpsat_opt] [--time 120] [--no-warm]
 """
 
 import argparse, math, os
 
 from utilities import check, read_bppfi, gap
-from solvers import solve_gurobi, solve_cpsat, best_upper
+from solvers import solve_gurobi, solve_cpsat, solve_gurobi_opt, solve_cpsat_opt, best_upper
 from bounds import L1, L2
 
-SOLVER = {"gurobi": solve_gurobi, "cpsat": solve_cpsat}
+SOLVER = {
+    "gurobi": solve_gurobi,
+    "cpsat": solve_cpsat,
+    "gurobi_opt": solve_gurobi_opt,
+    "cpsat_opt": solve_cpsat_opt,
+}
 
 
 def print_table(results):
@@ -65,7 +70,7 @@ def run_instance(path, args):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("instances", nargs="+")
-    ap.add_argument("--solvers", nargs="*", default=["gurobi", "cpsat"], choices=list(SOLVER))
+    ap.add_argument("--solvers", nargs="*", default=["gurobi", "cpsat", "gurobi_opt"], choices=list(SOLVER))
     ap.add_argument("--time", type=int, default=180, help="seconds for each solver")
     ap.add_argument("--no-warm", action="store_true", help="do not pass the warm start to the solvers")
     ap.add_argument("--no-lb", action="store_true", help="do not pass the lower bound to the solvers")
