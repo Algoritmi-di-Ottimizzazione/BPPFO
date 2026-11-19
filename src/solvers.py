@@ -404,7 +404,7 @@ def solve_cpsat_opt(I, time_limit=300, warm=None, lb=None, log=False, workers=1)
     
     s = cp_model.CpSolver()
     s.parameters.max_time_in_seconds = time_limit
-    s.parameters.num_workers = min(workers or os.cpu_count() or 8, 16)
+    s.parameters.num_workers = workers or 1
     s.parameters.linearization_level = 2
     s.parameters.cp_model_probing_level = 2
     s.parameters.log_search_progress = log
