@@ -4,6 +4,39 @@ from models import Result
 
 # ---------------------
 
+def first_fit(I, order=None):
+    """Pack elements into the first feasible bin according to the given order."""
+    order = order or range(I.n_elements)
+    bins = []  # List of bin[bin_weight, minimum_fragility, [item indexes]]
+    for el in order: 
+        for b in bins: # Try to fit the current element into the existing bins otherwise use a new bin
+            if b[0] + I.weight[el] <= min(b[1], I.fragility[el]):
+                b[0] += I.weight[el] 
+                b[1] = min(b[1], I.fragility[el]) 
+                b[2].append(el)
+                break
+        else:
+            bins.append([I.weight[el], I.fragility[el], [el]])
+    return [b[2] for b in bins] # Returns the bins' composition solution
+
+
+def best_upper(I, lb):
+    """Return the best solution (the fewest list of bins) found by First Fit with three item orders"""
+
+    t0 = time.time()
+
+    n = I.n_elements
+    orders = [
+        list(range(n)),                                                          # Non-decreasing fragility (default instance ordering)
+        sorted(range(n), key=lambda j: (-I.weight[j], I.fragility[j])),          # Non-increasing weight
+        sorted(range(n), key=lambda j: I.fragility[j] / I.weight[j]),            # Non-decreasing fragility-to-weight ratio
+    ]
+    
+    bf_sol = min((first_fit(I, o) for o in orders), key=len)
+    return Result("Best Upper First Fit", len(bf_sol), lb, "HEURISTIC", time.time() - t0, bf_sol)
+
+# ---------------------
+
 def warm_values(n_elements, warm):
     """Maps a heuristic bin partition into complete warm-start values for the compact model.
 

@@ -10,19 +10,19 @@ def read_bppfi(path):
     n = int(items_parser[0])
     C = int(items_parser[1])
 
-    #Number of sol_n_bins expected after the header
+    # Number of sol_n_bins expected after the header
     total_items = 2 + 2 * n
-    #Parse each element as a weight-fragility pair
+    # Parse each element as a weight-fragility pair
     vals = list(map(int, items_parser[2:total_items]))
 
     assert len(vals) == 2 * n, "malformed file"
 
-    #List of elements, where an element is composed by his weight, fragility and file position
+    # List of elements, where an element is composed by his weight, fragility and file position
     elements = [(vals[2*i], vals[2*i+1], i) for i in range(n)]
 
     assert all(weight <= fragility for weight, fragility, _ in elements)
 
-    #Sort by non-decreasing fragility and, on ties, by non-increasing weight.
+    # Sort by non-decreasing fragility and, on ties, by non-increasing weight.
     elements.sort(key=lambda t: (t[1], -t[0]))
 
     return Instance(Path(path).stem, n, C, 
@@ -50,4 +50,4 @@ def gap(r):
     """
     if r.sol_n_bin <= 0 or r.l_bound < 0: return "None"
     gap_percent = 100 * (r.sol_n_bin - r.l_bound) / r.sol_n_bin
-    return f"{max(gap_percent, 0.0):.2f}%" #Returns the gap percentage or 0 if the value is negative
+    return f"{max(gap_percent, 0.0):.2f}%" # Returns the gap percentage or 0 if the value is negative
