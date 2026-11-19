@@ -37,7 +37,7 @@ def run_instance(path, args):
     t0 = time.time()
     bf_sol = best_upper(bppfi)   #best First Fit solution: list of bins
     ub = len(bf_sol)             #upper bound produced by best upper solution     
-    assert (check(bppfi, ub), "First Fit returned an invalid solution")
+    assert check(bppfi, ub), "First Fit returned an invalid solution"
 
     #Upper and Lower Bounds saved in the first position of results list
     results = [Result("Best Upper First Fit", ub, lb, "HEURISTIC", time.time() - t0)]
