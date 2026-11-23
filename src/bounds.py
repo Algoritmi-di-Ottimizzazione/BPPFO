@@ -7,6 +7,7 @@ def L1(I):
     el_sum = 0
     for w, f in zip(I.weight, I.fragility):
         el_sum += (w / f)
+        
     return math.ceil(el_sum)
 
 def L2(I):  
@@ -20,6 +21,7 @@ def L2(I):
         # Otherwise, close the current bin and open the next one.
         else:
             w_residual = I.weight[el] - f_residual
-            lb += 1
             f_residual = I.fragility[el] - w_residual
+            lb += 1
+
     return lb

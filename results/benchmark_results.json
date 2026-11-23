@@ -1,0 +1,557 @@
+[
+  {
+    "instance": "N1C1W1_CL1_1_3_A.BPPFI",
+    "n": 50,
+    "class": 1,
+    "seed": "A",
+    "C": 100,
+    "L1": 12,
+    "L2": 13,
+    "LB_initial": 13,
+    "UB_first_fit": 13,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 13.0,
+        "l_bound": 13.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.0775,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 13.0,
+        "l_bound": 13.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.2141,
+        "is_optimal": true
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 13.0,
+        "l_bound": 13.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.0991,
+        "is_optimal": true
+      }
+    }
+  },
+  {
+    "instance": "N1C2W2_CL1_1_5_A.BPPFI",
+    "n": 50,
+    "class": 2,
+    "seed": "A",
+    "C": 120,
+    "L1": 8,
+    "L2": 9,
+    "LB_initial": 9,
+    "UB_first_fit": 9,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 9.0,
+        "l_bound": 9.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.0617,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 9.0,
+        "l_bound": 9.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.1676,
+        "is_optimal": true
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 9.0,
+        "l_bound": 9.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.0944,
+        "is_optimal": true
+      }
+    }
+  },
+  {
+    "instance": "N1C3W4_CL2_1_5_A.BPPFI",
+    "n": 50,
+    "class": 3,
+    "seed": "A",
+    "C": 150,
+    "L1": 10,
+    "L2": 11,
+    "LB_initial": 11,
+    "UB_first_fit": 11,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 11.0,
+        "l_bound": 11.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.061,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 11.0,
+        "l_bound": 11.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.1752,
+        "is_optimal": true
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 11.0,
+        "l_bound": 11.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.101,
+        "is_optimal": true
+      }
+    }
+  },
+  {
+    "instance": "N1C1W2_CL2_3_3_A.BPPFI",
+    "n": 50,
+    "class": 4,
+    "seed": "A",
+    "C": 100,
+    "L1": 11,
+    "L2": 12,
+    "LB_initial": 12,
+    "UB_first_fit": 12,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 12.0,
+        "l_bound": 12.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.1296,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 12.0,
+        "l_bound": 12.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.1718,
+        "is_optimal": true
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 12.0,
+        "l_bound": 12.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.1029,
+        "is_optimal": true
+      }
+    }
+  },
+  {
+    "instance": "N1C2W1_CL2_3_4_A.BPPFI",
+    "n": 50,
+    "class": 5,
+    "seed": "A",
+    "C": 120,
+    "L1": 8,
+    "L2": 9,
+    "LB_initial": 9,
+    "UB_first_fit": 9,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 9.0,
+        "l_bound": 9.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.0664,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 9.0,
+        "l_bound": 9.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.1686,
+        "is_optimal": true
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 9.0,
+        "l_bound": 9.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.0977,
+        "is_optimal": true
+      }
+    }
+  },
+  {
+    "instance": "N2C1W1_CL1_1_3_A.BPPFI",
+    "n": 100,
+    "class": 1,
+    "seed": "A",
+    "C": 100,
+    "L1": 23,
+    "L2": 23,
+    "LB_initial": 23,
+    "UB_first_fit": 24,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 24.0,
+        "l_bound": 23.0,
+        "gap": 4.1667,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.1235,
+        "is_optimal": false
+      },
+      "cpsat": {
+        "sol_n_bin": 24.0,
+        "l_bound": 23.0,
+        "gap": 4.1667,
+        "status": "FEASIBLE",
+        "time_sec": 60.1309,
+        "is_optimal": false
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 24.0,
+        "l_bound": 23.0,
+        "gap": 4.1667,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.1246,
+        "is_optimal": false
+      }
+    }
+  },
+  {
+    "instance": "N2C2W2_CL1_1_5_A.BPPFI",
+    "n": 100,
+    "class": 2,
+    "seed": "A",
+    "C": 120,
+    "L1": 17,
+    "L2": 18,
+    "LB_initial": 18,
+    "UB_first_fit": 19,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 19.0,
+        "l_bound": 18.0,
+        "gap": 5.2632,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.1302,
+        "is_optimal": false
+      },
+      "cpsat": {
+        "sol_n_bin": 19.0,
+        "l_bound": 18.0,
+        "gap": 5.2632,
+        "status": "FEASIBLE",
+        "time_sec": 60.1284,
+        "is_optimal": false
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 19.0,
+        "l_bound": 18.0,
+        "gap": 5.2632,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.1335,
+        "is_optimal": false
+      }
+    }
+  },
+  {
+    "instance": "N2C3W4_CL2_1_5_A.BPPFI",
+    "n": 100,
+    "class": 3,
+    "seed": "A",
+    "C": 150,
+    "L1": 22,
+    "L2": 23,
+    "LB_initial": 23,
+    "UB_first_fit": 24,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 23.0,
+        "l_bound": 23.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 2.9882,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 24.0,
+        "l_bound": 23.0,
+        "gap": 4.1667,
+        "status": "FEASIBLE",
+        "time_sec": 60.1265,
+        "is_optimal": false
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 23.0,
+        "l_bound": 23.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 7.0569,
+        "is_optimal": true
+      }
+    }
+  },
+  {
+    "instance": "N2C1W2_CL2_3_3_A.BPPFI",
+    "n": 100,
+    "class": 4,
+    "seed": "A",
+    "C": 100,
+    "L1": 25,
+    "L2": 26,
+    "LB_initial": 26,
+    "UB_first_fit": 27,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 26.0,
+        "l_bound": 26.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 3.192,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 27.0,
+        "l_bound": 26.0,
+        "gap": 3.7037,
+        "status": "FEASIBLE",
+        "time_sec": 60.1817,
+        "is_optimal": false
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 26.0,
+        "l_bound": 26.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 10.8536,
+        "is_optimal": true
+      }
+    }
+  },
+  {
+    "instance": "N2C2W1_CL2_3_4_A.BPPFI",
+    "n": 100,
+    "class": 5,
+    "seed": "A",
+    "C": 120,
+    "L1": 17,
+    "L2": 18,
+    "LB_initial": 18,
+    "UB_first_fit": 18,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 18.0,
+        "l_bound": 18.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.2573,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 18.0,
+        "l_bound": 18.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.9418,
+        "is_optimal": true
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 18.0,
+        "l_bound": 18.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.5471,
+        "is_optimal": true
+      }
+    }
+  },
+  {
+    "instance": "N3C1W1_CL1_1_3_A.BPPFI",
+    "n": 200,
+    "class": 1,
+    "seed": "A",
+    "C": 100,
+    "L1": 49,
+    "L2": 50,
+    "LB_initial": 50,
+    "UB_first_fit": 51,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 51.0,
+        "l_bound": 50.0,
+        "gap": 1.9608,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.5033,
+        "is_optimal": false
+      },
+      "cpsat": {
+        "sol_n_bin": 51.0,
+        "l_bound": 50.0,
+        "gap": 1.9608,
+        "status": "FEASIBLE",
+        "time_sec": 60.7957,
+        "is_optimal": false
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 51.0,
+        "l_bound": 50.0,
+        "gap": 1.9608,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.7436,
+        "is_optimal": false
+      }
+    }
+  },
+  {
+    "instance": "N3C2W2_CL1_1_5_A.BPPFI",
+    "n": 200,
+    "class": 2,
+    "seed": "A",
+    "C": 120,
+    "L1": 35,
+    "L2": 35,
+    "LB_initial": 35,
+    "UB_first_fit": 36,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 36.0,
+        "l_bound": 35.0,
+        "gap": 2.7778,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.7166,
+        "is_optimal": false
+      },
+      "cpsat": {
+        "sol_n_bin": 36.0,
+        "l_bound": 35.0,
+        "gap": 2.7778,
+        "status": "FEASIBLE",
+        "time_sec": 60.7293,
+        "is_optimal": false
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 36.0,
+        "l_bound": 35.0,
+        "gap": 2.7778,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.664,
+        "is_optimal": false
+      }
+    }
+  },
+  {
+    "instance": "N3C3W4_CL2_1_5_A.BPPFI",
+    "n": 200,
+    "class": 3,
+    "seed": "A",
+    "C": 150,
+    "L1": 44,
+    "L2": 44,
+    "LB_initial": 44,
+    "UB_first_fit": 47,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 47.0,
+        "l_bound": 44.0,
+        "gap": 6.383,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.7649,
+        "is_optimal": false
+      },
+      "cpsat": {
+        "sol_n_bin": 47.0,
+        "l_bound": 44.0,
+        "gap": 6.383,
+        "status": "FEASIBLE",
+        "time_sec": 60.7165,
+        "is_optimal": false
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 47.0,
+        "l_bound": 44.0,
+        "gap": 6.383,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.4768,
+        "is_optimal": false
+      }
+    }
+  },
+  {
+    "instance": "N3C1W2_CL2_3_3_A.BPPFI",
+    "n": 200,
+    "class": 4,
+    "seed": "A",
+    "C": 100,
+    "L1": 50,
+    "L2": 50,
+    "LB_initial": 50,
+    "UB_first_fit": 52,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 52.0,
+        "l_bound": 50.0,
+        "gap": 3.8462,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.6789,
+        "is_optimal": false
+      },
+      "cpsat": {
+        "sol_n_bin": 52.0,
+        "l_bound": 50.0,
+        "gap": 3.8462,
+        "status": "FEASIBLE",
+        "time_sec": 60.794,
+        "is_optimal": false
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 52.0,
+        "l_bound": 50.0,
+        "gap": 3.8462,
+        "status": "TIME_LIMIT",
+        "time_sec": 60.4651,
+        "is_optimal": false
+      }
+    }
+  },
+  {
+    "instance": "N3C2W1_CL2_3_4_A.BPPFI",
+    "n": 200,
+    "class": 5,
+    "seed": "A",
+    "C": 120,
+    "L1": 35,
+    "L2": 37,
+    "LB_initial": 37,
+    "UB_first_fit": 37,
+    "solvers": {
+      "gurobi": {
+        "sol_n_bin": 37.0,
+        "l_bound": 37.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 0.9027,
+        "is_optimal": true
+      },
+      "cpsat": {
+        "sol_n_bin": 37.0,
+        "l_bound": 37.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 5.9726,
+        "is_optimal": true
+      },
+      "gurobi_opt": {
+        "sol_n_bin": 37.0,
+        "l_bound": 37.0,
+        "gap": 0.0,
+        "status": "OPTIMAL",
+        "time_sec": 4.2001,
+        "is_optimal": true
+      }
+    }
+  }
+]

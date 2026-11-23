@@ -106,7 +106,7 @@ def solve_gurobi(I, time_limit=300, warm=None, lb=None, log=False, workers=1):
 
     m = gp.Model("bppfo")
     m.Params.TimeLimit = time_limit
-    m.Params.Threads = workers or 1
+    m.Params.Threads = workers if workers is not None else 1
     m.Params.OutputFlag = int(log)
 
     # y[i] = 1 if item i is chosen as bin leader (smallest fragility item)
@@ -221,7 +221,7 @@ def solve_cpsat(I, time_limit=300, warm=None, lb=None, log=False, workers=1):
 
     s = cp_model.CpSolver()
     s.parameters.max_time_in_seconds = time_limit
-    s.parameters.num_workers = workers or 1
+    s.parameters.num_workers = workers if workers is not None else 1
     s.parameters.log_search_progress = log
     st = s.Solve(m)
 
@@ -274,7 +274,7 @@ def solve_gurobi_opt(I, time_limit=300, warm=None, lb=None, log=False, workers=1
 
     m = gp.Model("bppfo_opt")
     m.Params.TimeLimit = time_limit
-    m.Params.Threads = workers or 1
+    m.Params.Threads = workers if workers is not None else 1
     m.Params.OutputFlag = int(log)
     m.Params.MIPFocus = 2    # Focus on proving optimality and closing bound
     m.Params.Presolve = 2    # Aggressive presolve
@@ -404,7 +404,7 @@ def solve_cpsat_opt(I, time_limit=300, warm=None, lb=None, log=False, workers=1)
     
     s = cp_model.CpSolver()
     s.parameters.max_time_in_seconds = time_limit
-    s.parameters.num_workers = workers or 1
+    s.parameters.num_workers = workers if workers is not None else 1
     s.parameters.linearization_level = 2
     s.parameters.cp_model_probing_level = 2
     s.parameters.log_search_progress = log
