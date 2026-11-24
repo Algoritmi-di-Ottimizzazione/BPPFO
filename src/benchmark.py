@@ -31,7 +31,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from utilities import read_bppfi
-from solvers import solve_gurobi, solve_cpsat, solve_gurobi_opt, solve_cpsat_opt, best_upper
+from solvers import solve_gurobi, solve_cpsat, solve_gurobi_opt, solve_cpsat_opt, best_upper, first_fit
 from bounds import L1, L2
 from models import Instance
 
@@ -381,8 +381,136 @@ def rebuild_json_from_csv(csv_path, json_path):
         json.dump(list(data.values()), jf, indent=2)
 
 
+def get_known_optima_from_benchmarks(results_dir):
+    """Scans existing benchmark CSV files to identify instances with proven optimal solutions."""
+    optima = {}
+    csv_files = glob.glob(str(results_dir / "benchmark_results*.csv"))
+    for f in csv_files:
+        try:
+            with open(f, "r", encoding="utf-8") as fp:
+                for row in csv.DictReader(fp):
+                    inst = row.get("instance")
+                    is_opt = str(row.get("is_optimal", "")).strip().lower() in ["true", "1", "yes"]
+                    u_val = float(row.get("sol_n_bin", -1))
+                    if inst and is_opt and u_val > 0:
+                        optima[inst] = int(round(u_val))
+        except Exception:
+            pass
+    return optima
+
+
+def run_heuristics_benchmark(instance_paths, out_csv=None):
+    """
+    Evaluates both constructive heuristics:
+      1. First Fit (FF) with natural order (non-decreasing fragility)
+      2. Best-Upper First Fit (BUFF) with 3 orderings
+    Records execution times, results (UB), and percentage gaps from Lower Bound L2 and from proven optimum z* (if known).
+    """
+    results_dir = ROOT_DIR / "results"
+    optima_map = get_known_optima_from_benchmarks(results_dir)
+
+    if out_csv is None:
+        out_csv = str(results_dir / "heuristic_results.csv")
+    os.makedirs(os.path.dirname(out_csv), exist_ok=True)
+
+    headers = [
+        "instance", "n", "class", "seed", "C",
+        "L1", "L2", "LB_initial", "z_star", "is_opt_known",
+        "ub_ff", "time_ff_sec", "time_ff_ms", "gap_l2_ff", "gap_opt_ff",
+        "ub_bu", "time_bu_sec", "time_bu_ms", "gap_l2_bu", "gap_opt_bu"
+    ]
+
+    rows = []
+    print("\n=======================================================")
+    print(" BPPFO Heuristic Benchmark Execution (FF vs Best-Upper)")
+    print(f" Total instances: {len(instance_paths)}")
+    print(f" Output CSV:      {out_csv}")
+    print("=======================================================\n")
+
+    t_start = time.time()
+
+    for idx, path in enumerate(instance_paths, 1):
+        filename = os.path.basename(path)
+        n, class_id, seed, prefix = parse_instance_metadata(filename)
+        bppfi = read_bppfi(path)
+
+        l1 = L1(bppfi)
+        l2 = L2(bppfi)
+        lb = max(l1, l2)
+
+        z_star = optima_map.get(filename, None)
+        is_opt_known = (z_star is not None)
+
+        # Measure First Fit (with microsecond benchmark repetitions if execution is faster than 1ms)
+        t0_ff = time.perf_counter()
+        ff_bins = first_fit(bppfi)
+        t_ff = time.perf_counter() - t0_ff
+        if t_ff < 0.001:
+            t0_ff = time.perf_counter()
+            for _ in range(10):
+                first_fit(bppfi)
+            t_ff = (time.perf_counter() - t0_ff) / 10.0
+
+        ub_ff = len(ff_bins)
+        gap_l2_ff = round(100.0 * (ub_ff - l2) / ub_ff, 2)
+        gap_opt_ff = round(100.0 * (ub_ff - z_star) / z_star, 2) if is_opt_known else ""
+
+        # Measure Best-Upper First Fit
+        t0_bu = time.perf_counter()
+        bu_res = best_upper(bppfi, lb)
+        t_bu = time.perf_counter() - t0_bu
+        if t_bu < 0.001:
+            t0_bu = time.perf_counter()
+            for _ in range(10):
+                best_upper(bppfi, lb)
+            t_bu = (time.perf_counter() - t0_bu) / 10.0
+
+        ub_bu = bu_res.sol_n_bin
+        gap_l2_bu = round(100.0 * (ub_bu - l2) / ub_bu, 2)
+        gap_opt_bu = round(100.0 * (ub_bu - z_star) / z_star, 2) if is_opt_known else ""
+
+        row = {
+            "instance": filename,
+            "n": n,
+            "class": class_id,
+            "seed": seed,
+            "C": bppfi.C,
+            "L1": l1,
+            "L2": l2,
+            "LB_initial": lb,
+            "z_star": z_star if is_opt_known else "",
+            "is_opt_known": is_opt_known,
+            "ub_ff": ub_ff,
+            "time_ff_sec": round(t_ff, 6),
+            "time_ff_ms": round(t_ff * 1000.0, 3),
+            "gap_l2_ff": gap_l2_ff,
+            "gap_opt_ff": gap_opt_ff,
+            "ub_bu": ub_bu,
+            "time_bu_sec": round(t_bu, 6),
+            "time_bu_ms": round(t_bu * 1000.0, 3),
+            "gap_l2_bu": gap_l2_bu,
+            "gap_opt_bu": gap_opt_bu
+        }
+        rows.append(row)
+
+        z_disp = f"z*={z_star:2d}" if is_opt_known else "z*=? "
+        gap_opt_disp = f"{gap_opt_bu:5.2f}%" if is_opt_known else "  N/A "
+        print(f"[{idx:2d}/{len(instance_paths)}] {filename} (n={n}, cl={class_id}) | L2={l2:2d} | {z_disp} | FF: {ub_ff:2d} ({t_ff*1000:5.2f}ms) | BU: {ub_bu:2d} ({t_bu*1000:5.2f}ms, gap_L2={gap_l2_bu:5.2f}%, gap_z*={gap_opt_disp})")
+
+    with open(out_csv, "w", newline="", encoding="utf-8") as fp:
+        writer = csv.DictWriter(fp, fieldnames=headers)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    print(f"\n[OK] Heuristic benchmark completed for {len(rows)} instances in {time.time()-t_start:.2f}s.")
+    print(f"[*] Results saved to: {out_csv}\n")
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run BPPFO benchmark with Warm and No-Warm modes.")
+    parser.add_argument("--heuristics-only", action="store_true",
+                        help="Run only the constructive heuristics (First-Fit and Best-Upper) on instances without invoking exact solvers")
     parser.add_argument("--preset", type=int, choices=[15, 45, 135], default=45,
                         help="Instance preset: 45 (recommended: 3 per class, max 3-4 hours), 15 (fast), 135 (full)")
     parser.add_argument("--instances", nargs="*", default=None,
@@ -439,6 +567,12 @@ def main():
             sys.exit(1)
         valid_files = valid_files[(args.shard - 1)::args.shards]
         print(f"[*] Shard {args.shard}/{args.shards} selected: {len(valid_files)} instances assigned to this machine.")
+
+    # Handle heuristics-only execution
+    if args.heuristics_only:
+        h_csv = args.output_csv or str(ROOT_DIR / "results" / "heuristic_results.csv")
+        run_heuristics_benchmark(valid_files, h_csv)
+        return
 
     # Determine output file paths
     if args.output_csv is None:
