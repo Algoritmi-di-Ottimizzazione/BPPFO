@@ -497,12 +497,28 @@ def run_heuristics_benchmark(instance_paths, out_csv=None):
         gap_opt_disp = f"{gap_opt_bu:5.2f}%" if is_opt_known else "  N/A "
         print(f"[{idx:2d}/{len(instance_paths)}] {filename} (n={n}, cl={class_id}) | L2={l2:2d} | {z_disp} | FF: {ub_ff:2d} ({t_ff*1000:5.2f}ms) | BU: {ub_bu:2d} ({t_bu*1000:5.2f}ms, gap_L2={gap_l2_bu:5.2f}%, gap_z*={gap_opt_disp})")
 
+    existing_rows = {}
+    if os.path.exists(out_csv):
+        try:
+            with open(out_csv, "r", encoding="utf-8") as fp:
+                for r in csv.DictReader(fp):
+                    if r.get("instance"):
+                        existing_rows[r["instance"]] = r
+        except Exception:
+            pass
+
+    for r in rows:
+        existing_rows[r["instance"]] = r
+
+    all_rows = list(existing_rows.values())
+    all_rows.sort(key=lambda r: (int(r.get("n", 0)), int(r.get("class", 0)), r.get("instance", "")))
+
     with open(out_csv, "w", newline="", encoding="utf-8") as fp:
         writer = csv.DictWriter(fp, fieldnames=headers)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(all_rows)
 
-    print(f"\n[OK] Heuristic benchmark completed for {len(rows)} instances in {time.time()-t_start:.2f}s.")
+    print(f"\n[OK] Heuristic benchmark completed for {len(rows)} instances ({len(all_rows)} total in database) in {time.time()-t_start:.2f}s.")
     print(f"[*] Results saved to: {out_csv}\n")
     return rows
 
@@ -511,6 +527,8 @@ def main():
     parser = argparse.ArgumentParser(description="Run BPPFO benchmark with Warm and No-Warm modes.")
     parser.add_argument("--heuristics-only", action="store_true",
                         help="Run only the constructive heuristics (First-Fit and Best-Upper) on instances without invoking exact solvers")
+    parser.add_argument("--no-heuristics", action="store_true",
+                        help="Skip constructive heuristics benchmark")
     parser.add_argument("--preset", type=int, choices=[15, 45, 135], default=45,
                         help="Instance preset: 45 (recommended: 3 per class, max 3-4 hours), 15 (fast), 135 (full)")
     parser.add_argument("--instances", nargs="*", default=None,
@@ -568,10 +586,13 @@ def main():
         valid_files = valid_files[(args.shard - 1)::args.shards]
         print(f"[*] Shard {args.shard}/{args.shards} selected: {len(valid_files)} instances assigned to this machine.")
 
+    # Run constructive heuristics benchmark automatically (fast sub-millisecond evaluation)
+    h_csv = str(ROOT_DIR / "results" / "heuristic_results.csv")
+    if not args.no_heuristics:
+        run_heuristics_benchmark(valid_files, h_csv)
+
     # Handle heuristics-only execution
     if args.heuristics_only:
-        h_csv = args.output_csv or str(ROOT_DIR / "results" / "heuristic_results.csv")
-        run_heuristics_benchmark(valid_files, h_csv)
         return
 
     # Determine output file paths
@@ -591,6 +612,7 @@ def main():
     else:
         out_json = args.output_json
 
+    # Run exact solvers benchmark
     run_benchmark(
         instance_paths=valid_files,
         solvers=args.solvers,
@@ -602,6 +624,10 @@ def main():
         out_json=out_json,
         resume=(not args.no_resume),
     )
+
+    # Refresh heuristic metrics with any newly certified optima from exact solvers
+    if not args.no_heuristics:
+        run_heuristics_benchmark(valid_files, h_csv)
 
 
 if __name__ == "__main__":

@@ -23,13 +23,14 @@ The primary objective is to find a feasible packing that minimizes the total num
 The framework explores and benchmarks both exact mathematical programming and constraint programming formulations alongside heuristic and bounding techniques:
 
 1. **Theoretical Lower Bounds (`src/bounds.py`):**
-   - **$L_1$**: Basic lower bound based on the aggregate weight-to-fragility ratio.
-   - **$L_2$**: Advanced bound computed via sequential bin loading.
+   - **$L_1$**: Basic continuous lower bound based on aggregate item weights and the maximum bin capacity $C$.
+   - **$L_2$**: Advanced combinatorial lower bound computed via sequential greedy bin loading accounting for cumulative fragility constraints.
 
 2. **Heuristics & Warm-Start (`src/solvers.py`):**
-   - **First-Fit**: Multi-criteria greedy packing exploring different sort permutations (non-decreasing fragility, non-increasing weight, and fragility-to-weight ratio).
-   - **Best-Upper (`best_upper`)**: Selects the best partition among all heuristic strategies.
-   - **Warm-Start Mapping (`warm_values`)**: Projects heuristic bin partitions into full variable assignments for Gurobi MIP-starts and CP-SAT search hints.
+   - **First-Fit (`first_fit`)**: Multi-criteria greedy constructive algorithm exploring natural and sorted item permutations (non-decreasing fragility, non-increasing weight, and weight-to-fragility ratio).
+   - **Best-Upper (`best_upper`)**: Advanced constructive heuristic selecting the best feasible partition across multiple ordering strategies to produce tight Upper Bounds ($UB$) in sub-millisecond runtimes.
+   - **Warm-Start Mapping (`warm_values`)**: Projects heuristic bin partitions into full variable assignments for Gurobi MIP-starts (`y.Start`, `x.Start`) and CP-SAT search hints (`AddHint`).
+   - **Heuristic Benchmarking (`--heuristics-only`)**: Standalone benchmark evaluating constructive heuristics, recording execution times in milliseconds, solution quality ($UB$), and percentage gaps from theoretical bound $L_2$ and proven global optima $z^*$.
 
 3. **Exact Solvers (`src/solvers.py`):**
    - **Gurobi (`gurobi`)**: Baseline compact 0-1 ILP formulation.
@@ -47,17 +48,18 @@ The framework explores and benchmarks both exact mathematical programming and co
 ├── docs/
 │   └── ClautiauxDellamicoIoriKhanafer2012.pdf  # Reference research paper
 ├── results/
-│   ├── benchmark_results.csv  # Benchmark execution metrics (raw CSV)
-│   ├── benchmark_results.json # Structured benchmark database (JSON)
-│   └── comparison_paper.md    # Markdown comparison report vs CPLEX paper results
+│   ├── comparison_paper.md    # Generated comprehensive Markdown report vs Clautiaux et al. (2012)
+│   ├── benchmark_results*.csv # Raw benchmark execution metrics (ignored via .gitignore)
+│   └── heuristic_results.csv  # Raw heuristic benchmark metrics (ignored via .gitignore)
 ├── src/
-│   ├── benchmark.py           # Automated benchmark runner (warm/no-warm, resume, sharding)
+│   ├── benchmark.py           # Automated benchmark runner (warm/cold-start, resume, sharding, heuristics-only)
 │   ├── bounds.py              # Theoretical lower bounds (L1, L2)
-│   ├── compare_results.py     # Comparison generator vs paper CPLEX metrics
+│   ├── compare_results.py     # Comparison report generator vs paper CPLEX & heuristic analysis
 │   ├── main.py                # Single instance solver CLI and inspector
 │   ├── models.py              # Data structures (Instance, Result)
 │   ├── solvers.py             # Solvers implementation (heuristics, Gurobi, CP-SAT)
 │   └── utilities.py           # File parser, solution validator, gap calculator
+├── .gitignore                 # Excludes environments, caches, and raw benchmark datasets (*.csv, *.json)
 ├── LICENSE
 └── README.md
 ```
@@ -92,32 +94,44 @@ python src/main.py data/InstancesBPPFO/N2C1W1_CL1_1_3_A.BPPFI --no-warm --time 3
 ```
 
 #### 2. Run Comprehensive Benchmarks (`src/benchmark.py`)
-Executes selected instances across chosen solvers in both **Warm-Start** and **No-Warm-Start** modes:
+Executes selected instances across chosen solvers in both **Warm-Start** and **No-Warm-Start** modes, automatically evaluating constructive heuristics as well:
 
 ```bash
-# Recommended: 45 balanced instances (3 per class), 60s timeout, both modes
-python src/benchmark.py --preset 45 --time 60 --modes warm no_warm
+# Recommended: 45 balanced instances (3 per class), 360s timeout, single-thread, both modes
+python src/benchmark.py --preset 45 --time 360 --threads 1 --modes warm no_warm
 
-# Fast verification: 15 instances (1 per class)
+# Fast verification: 15 instances (1 per class), 30s timeout
 python src/benchmark.py --preset 15 --time 30
+
+# Standalone heuristic benchmark (First-Fit & Best-Upper without exact solvers)
+python src/benchmark.py --heuristics-only --preset 45
 
 # Multi-PC / Sharded execution (e.g., machine 1 of 2)
 python src/benchmark.py --preset 45 --shards 2 --shard 1
 ```
 
 Features:
+- **Automatic Heuristic Profiling**: Evaluates constructive heuristics (First-Fit and Best-Upper) upfront, populating `results/heuristic_results.csv` and refreshing optimality gaps when solvers certify new optima (can be skipped via `--no-heuristics`).
+- **Heuristics-Only Mode**: Standalone runner (`--heuristics-only`) benchmarking constructive heuristics in milliseconds without launching exact solvers.
 - **Automatic Resume**: Skips runs that have already been completed in existing result files.
 - **Double-Run Noise Elimination**: Automatically repeats runs that terminate in $< 2$ seconds and records $\min(t_1, t_2)$ to avoid transient OS jitter.
+- **Multi-PC Sharding**: Distributes instance evaluation across separate machines with automatic workload partitioning (`--shards` and `--shard`).
 - **Graceful Interruption**: Guarantees CSV and JSON integrity even when interrupted with `Ctrl+C`.
 
 #### 3. Compare Results Against Paper CPLEX (`src/compare_results.py`)
-Generates structured Markdown comparison tables evaluating proven optima, runtimes, bounds ($L$, $U$, $gap\%$), and quantifying warm-start speedup against Clautiaux et al. (2012):
+Aggregates benchmark outputs (supporting sharded runs `benchmark_results_shard*.csv` and `heuristic_results.csv`) and produces an in-depth comparative Markdown report against Clautiaux et al. (2012):
 
 ```bash
 python src/compare_results.py
 ```
 
-The output report is automatically updated in `results/comparison_paper.md`.
+The resulting report is automatically formatted and saved to `results/comparison_paper.md`, featuring:
+- **Instance Mapping Table**: Parameters ($W1, W2, W4$, $C$), theoretical bounds ($L_2$), certified optima ($z^*$), and Best-Upper heuristic results for all 45 benchmark instances.
+- **Heuristic Performance Analysis**: Sub-millisecond runtime profiles, average Upper Bounds ($UB$), and percentage gap evaluations from both theoretical bound $L_2$ and known optima $z^*$.
+- **Global Synthesis Tables**: Aggregated performance by size ($n=50, 100, 200$) and overall totals for both Warm-Start and No-Warm-Start configurations.
+- **Detailed Class Comparisons**: Class-by-class evaluation across all 15 problem classes ($cl = 1 \dots 5$) comparing proven optima percentages, CPU runtimes, and residual gaps.
+- **Mathematical Bound Analytics**: Detailed comparison of average lower bounds ($L$), upper bounds ($U$), and relative optimality gaps ($gap\%$).
+- **Warm-Start Impact Assessment**: Quantitative evaluation of initial solution injection vs. cold start (runtime speedup factor, gap contraction, and delta in proven global optima).
 
 ---
 

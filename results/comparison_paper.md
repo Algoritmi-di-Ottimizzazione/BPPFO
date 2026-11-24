@@ -6,16 +6,16 @@
 
 ### 📖 Legenda e Metodologia
 
-- **n**: Numero di elementi dell'istanza (50, 100, 200).
+- **n**: Dimensione dell'istanza / numero di oggetti (50, 100, 200).
 - **cl**: Classe di correlazione peso-fragilità (Classi 1-5 di Clautiaux et al. 2012: 1 = CL1_1_3, 2 = CL1_1_5, 3 = CL2_1_5, 4 = CL2_3_3, 5 = CL2_3_4).
 - **L₂**: Lower bound teorico calcolato combinando la capacità di volume e il vincolo di fragilità (Clautiaux et al. 2012).
 - **z***: Valore del miglior ottimo globale certificato/noto nel benchmark (dimostrato da solver esatto con gap 0.00%).
 - **UB_BU**: Upper bound (numero di bin ammissibili) ottenuto dall'euristica costruttiva Best-Upper First-Fit.
-- **opt**: Numero e percentuale di istanze per cui è stata **dimostrata l'ottimalità** (U = ⌈L⌉, gap = 0.00%).
-- **sec / ms**: Tempo medio di calcolo in secondi CPU per i solver esatti, o in millisecondi per gli algoritmi euristici.
-- **gap%**: Gap percentuale relativo medio residuo alla terminazione: `100 * (U - L) / U`.
-- **L / U**: Media del miglior Lower Bound (L) e Upper Bound intero (U) garantiti.
-- **Warm-Start (`warm`)**: Iniezione della soluzione euristica Best-Upper First-Fit come punto di partenza.
+- **ottimi (x/y, %)**: Numero di istanze in cui è stata **dimostrata l'ottimalità globale** (x) rispetto al totale delle istanze del gruppo analizzato (y), affiancato dalla percentuale di successo (100 * x / y). Nelle sintesi per dimensione y = 15 per ciascuna taglia n nei nostri test (45 totale); nel paper di Clautiaux et al. (2012) y = 225 per taglia (675 totale). Nelle tabelle di dettaglio per classe, y = 3 per i nostri solver e y = 15 per il paper.
+- **t medio (s)**: Tempo medio CPU di calcolo per singola istanza in secondi (media aritmetica calcolata su tutte le y istanze del gruppo, includendo i casi arrestati al Time Limit di 360s o 3600s).
+- **gap medio (%)**: Gap percentuale relativo medio residuo alla terminazione tra Upper Bound e Lower Bound: `100 * (U - L) / U`.
+- **L medio / U medio**: Media aritmetica del miglior Lower Bound continuo/duale (L) e del miglior Upper Bound intero ammissibile (U) garantiti alla terminazione.
+- **Warm-Start (`warm`)**: Iniezione della soluzione euristica Best-Upper First-Fit come punto di partenza (`y.Start` / `x.Start` in Gurobi, `AddHint` in CP-SAT).
 - **No-Warm (`no-warm`)**: Risoluzione da zero (scratch), senza passare alcuna soluzione iniziale al solver.
 
 ### 📋 Specifiche e Mappatura delle 45 Istanze Analizzate
@@ -24,7 +24,7 @@ La seguente tabella riporta per ciascuna delle 45 istanze del benchmark le dimen
 
 | # | Nome File Istanza | n | Classe (cl) | Pesi (w) | C | L₂ | Ottimo Noto (z*) | Best-Upper UB | Best-Upper t (ms) | Best-Upper gap L₂ (%) | Best-Upper gap z* (%) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | ---: | ---: | ---: |
-| 1 | `N1C1W1_CL1_1_3_A.BPPFI` | 50 | **cl = 1** | W1 [1, 100] | 100 | 13 | **13** | 13 | 0.21 ms | 0.00% | 0.00% |
+| 1 | `N1C1W1_CL1_1_3_A.BPPFI` | 50 | **cl = 1** | W1 [1, 100] | 100 | 13 | **13** | 13 | 0.23 ms | 0.00% | 0.00% |
 | 2 | `N1C2W2_CL1_1_3_A.BPPFI` | 50 | **cl = 1** | W2 [20, 100] | 120 | 13 | **13** | 13 | 0.22 ms | 0.00% | 0.00% |
 | 3 | `N1C3W4_CL1_1_3_A.BPPFI` | 50 | **cl = 1** | W4 [30, 100] | 150 | 12 | **12** | 12 | 0.22 ms | 0.00% | 0.00% |
 | 4 | `N1C1W1_CL1_1_5_A.BPPFI` | 50 | **cl = 2** | W1 [1, 100] | 100 | 9 | **9** | 9 | 0.17 ms | 0.00% | 0.00% |
@@ -88,7 +88,7 @@ Confronto aggregato dei tempi di esecuzione, della qualità delle soluzioni e de
 
 | Dimensione (n) | Istanze Totali | Ottimi Noti (z*) | Best-Upper UB medio | Best-Upper t medio (ms) | Best-Upper gap L₂ (%) | Best-Upper gap z* (%) |
 | :---: | :---: | :---: | ---: | ---: | ---: | ---: |
-| **n = 50** | 15 | 15/15 | 10.93 | 0.195 ms | **2.27%** | **1.88%** |
+| **n = 50** | 15 | 15/15 | 10.93 | 0.196 ms | **2.27%** | **1.88%** |
 | **n = 100** | 15 | 12/15 | 22.00 | 0.696 ms | **3.51%** | **2.96%** |
 | **n = 200** | 15 | 3/15 | 43.87 | 2.549 ms | **2.95%** | **1.45%** |
 | **TOTALE GLOBALE** | **45** | **30/45** | **25.60** | **1.147 ms** | **2.91%** | **2.27%** |
@@ -100,7 +100,7 @@ Valori medi su ciascuna delle 15 classi di correlazione del benchmark (3 istanze
 
 | n | cl | L₂ medio | Ottimo Noto (z* medio) | Best-Upper UB | Best-Upper t (ms) | Best-Upper gap L₂ (%) | Best-Upper gap z* (%) |
 | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 50 | 1 | 12.67 | 12.67 (3/3) | 12.67 | 0.218 ms | **0.00%** | **0.00%** |
+| 50 | 1 | 12.67 | 12.67 (3/3) | 12.67 | 0.224 ms | **0.00%** | **0.00%** |
 | 50 | 2 | 8.67 | 8.67 (3/3) | 8.67 | 0.172 ms | **0.00%** | **0.00%** |
 | 50 | 3 | 11.00 | 11.00 (3/3) | 11.33 | 0.197 ms | **2.78%** | **3.03%** |
 | 50 | 4 | 11.00 | 11.33 (3/3) | 11.67 | 0.202 ms | **5.55%** | **3.03%** |
@@ -131,7 +131,12 @@ Valori medi su ciascuna delle 15 classi di correlazione del benchmark (3 istanze
 
 Confronto complessivo per taglia quando i solver ricevono la soluzione iniziale Best-Upper First-Fit.
 
-| Dimensione (n) | Clautiaux et al. (2012) opt (%) | Clautiaux et al. (2012) sec | Clautiaux et al. (2012) gap% | Gurobi opt (%) | Gurobi sec | Gurobi gap% | CP-SAT opt (%) | CP-SAT sec | CP-SAT gap% | Gurobi Optimized opt (%) | Gurobi Optimized sec | Gurobi Optimized gap% |
+> **Guida alla Lettura delle Colonne**:
+> - **ottimi (x/y, %)**: Istanze chiuse all'ottimo globale certificato (x) sul totale delle istanze della dimensione (y, con y = 15 per i nostri solver, y = 225 per Clautiaux et al. 2012), con relativa percentuale di successo.
+> - **t medio (s)**: Tempo medio CPU di risoluzione in secondi per singola istanza (media aritmetica calcolata su tutte le y istanze, inclusi i timeout a 360s per noi e 3600s per il paper).
+> - **gap medio (%)**: Gap percentuale relativo medio residuo alla terminazione: 100 * (U - L) / U.
+
+| Dimensione (n) | Clautiaux et al. (2012) ottimi (x/y, %) | Clautiaux et al. (2012) t medio (s) | Clautiaux et al. (2012) gap medio (%) | Gurobi ottimi (x/y, %) | Gurobi t medio (s) | Gurobi gap medio (%) | CP-SAT ottimi (x/y, %) | CP-SAT t medio (s) | CP-SAT gap medio (%) | Gurobi Optimized ottimi (x/y, %) | Gurobi Optimized t medio (s) | Gurobi Optimized gap medio (%) |
 | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **n = 50** | 222/225 (98.7%) | 79.3s | 0.11% | **14/15 (93.3%)** | 26.61s | 0.56% | **14/15 (93.3%)** | 42.96s | 0.56% | **15/15 (100.0%)** | 17.64s | 0.00% |
 | **n = 100** | 106/225 (47.1%) | 2210.6s | 2.35% | **7/15 (46.7%)** | 205.37s | 2.43% | **5/15 (33.3%)** | 264.11s | 2.98% | **9/15 (60.0%)** | 159.61s | 1.79% |
@@ -143,7 +148,12 @@ Confronto complessivo per taglia quando i solver ricevono la soluzione iniziale 
 
 Confronto complessivo per taglia quando i solver partono senza alcuna soluzione iniziale.
 
-| Dimensione (n) | Clautiaux et al. (2012) opt (%) | Clautiaux et al. (2012) sec | Clautiaux et al. (2012) gap% | Gurobi opt (%) | Gurobi sec | Gurobi gap% | CP-SAT opt (%) | CP-SAT sec | CP-SAT gap% | Gurobi Optimized opt (%) | Gurobi Optimized sec | Gurobi Optimized gap% |
+> **Guida alla Lettura delle Colonne**:
+> - **ottimi (x/y, %)**: Istanze chiuse all'ottimo globale certificato (x) sul totale delle istanze della dimensione (y, con y = 15 per i nostri solver, y = 225 per Clautiaux et al. 2012), con relativa percentuale di successo.
+> - **t medio (s)**: Tempo medio CPU di risoluzione in secondi per singola istanza (media aritmetica calcolata su tutte le y istanze, inclusi i timeout a 360s per noi e 3600s per il paper).
+> - **gap medio (%)**: Gap percentuale relativo medio residuo alla terminazione: 100 * (U - L) / U.
+
+| Dimensione (n) | Clautiaux et al. (2012) ottimi (x/y, %) | Clautiaux et al. (2012) t medio (s) | Clautiaux et al. (2012) gap medio (%) | Gurobi ottimi (x/y, %) | Gurobi t medio (s) | Gurobi gap medio (%) | CP-SAT ottimi (x/y, %) | CP-SAT t medio (s) | CP-SAT gap medio (%) | Gurobi Optimized ottimi (x/y, %) | Gurobi Optimized t medio (s) | Gurobi Optimized gap medio (%) |
 | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **n = 50** | 222/225 (98.7%) | 79.3s | 0.11% | **14/15 (93.3%)** | 36.64s | 0.56% | **13/15 (86.7%)** | 51.35s | 1.11% | **14/15 (93.3%)** | 30.06s | 0.56% |
 | **n = 100** | 106/225 (47.1%) | 2210.6s | 2.35% | **7/15 (46.7%)** | 241.93s | 2.52% | **4/15 (26.7%)** | 289.99s | 3.30% | **5/15 (33.3%)** | 261.49s | 3.03% |
@@ -157,7 +167,12 @@ Confronto complessivo per taglia quando i solver partono senza alcuna soluzione 
 
 Confronto dettagliato per ciascuna delle 15 classi rispetto ai risultati pubblicati da Clautiaux et al. (2012). I nostri solver operano con passaggio della soluzione iniziale Best-Upper First-Fit.
 
-| n | cl | Clautiaux et al. (2012) opt (%) | Clautiaux et al. (2012) sec | Clautiaux et al. (2012) gap% | Gurobi opt (%) | Gurobi sec | Gurobi gap% | CP-SAT opt (%) | CP-SAT sec | CP-SAT gap% | Gurobi Optimized opt (%) | Gurobi Optimized sec | Gurobi Optimized gap% |
+> **Guida alla Lettura delle Colonne**:
+> - **ottimi (x/y, %)**: Istanze chiuse all'ottimo certificato (x) sulle istanze totali della specifica classe (y, con y = 3 per i nostri solver, y = 15 per Clautiaux et al. 2012).
+> - **t medio (s)**: Tempo medio CPU di calcolo in secondi sulle istanze della classe.
+> - **gap medio (%)**: Gap percentuale relativo medio residuo: 100 * (U - L) / U.
+
+| n | cl | Clautiaux et al. (2012) ottimi (x/y, %) | Clautiaux et al. (2012) t medio (s) | Clautiaux et al. (2012) gap medio (%) | Gurobi ottimi (x/y, %) | Gurobi t medio (s) | Gurobi gap medio (%) | CP-SAT ottimi (x/y, %) | CP-SAT t medio (s) | CP-SAT gap medio (%) | Gurobi Optimized ottimi (x/y, %) | Gurobi Optimized t medio (s) | Gurobi Optimized gap medio (%) |
 | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 50 | 1 | 45/45 (100%) | 57.9s | 0.00% | **3/3 (100%)** | 0.04s | 0.00% | **3/3 (100%)** | 0.11s | 0.00% | **3/3 (100%)** | 0.06s | 0.00% |
 | 50 | 2 | 45/45 (100%) | 4.5s | 0.00% | **3/3 (100%)** | 0.04s | 0.00% | **3/3 (100%)** | 0.10s | 0.00% | **3/3 (100%)** | 0.06s | 0.00% |
@@ -180,7 +195,12 @@ Confronto dettagliato per ciascuna delle 15 classi rispetto ai risultati pubblic
 
 Risoluzione delle stesse classi partendo completamente da zero, senza passare la soluzione euristica iniziale.
 
-| n | cl | Clautiaux et al. (2012) opt (%) | Clautiaux et al. (2012) sec | Clautiaux et al. (2012) gap% | Gurobi opt (%) | Gurobi sec | Gurobi gap% | CP-SAT opt (%) | CP-SAT sec | CP-SAT gap% | Gurobi Optimized opt (%) | Gurobi Optimized sec | Gurobi Optimized gap% |
+> **Guida alla Lettura delle Colonne**:
+> - **ottimi (x/y, %)**: Istanze chiuse all'ottimo certificato (x) sulle istanze totali della specifica classe (y, con y = 3 per i nostri solver, y = 15 per Clautiaux et al. 2012).
+> - **t medio (s)**: Tempo medio CPU di calcolo in secondi sulle istanze della classe.
+> - **gap medio (%)**: Gap percentuale relativo medio residuo: 100 * (U - L) / U.
+
+| n | cl | Clautiaux et al. (2012) ottimi (x/y, %) | Clautiaux et al. (2012) t medio (s) | Clautiaux et al. (2012) gap medio (%) | Gurobi ottimi (x/y, %) | Gurobi t medio (s) | Gurobi gap medio (%) | CP-SAT ottimi (x/y, %) | CP-SAT t medio (s) | CP-SAT gap medio (%) | Gurobi Optimized ottimi (x/y, %) | Gurobi Optimized t medio (s) | Gurobi Optimized gap medio (%) |
 | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 50 | 1 | 45/45 (100%) | 57.9s | 0.00% | **3/3 (100%)** | 0.38s | 0.00% | **3/3 (100%)** | 1.06s | 0.00% | **3/3 (100%)** | 0.18s | 0.00% |
 | 50 | 2 | 45/45 (100%) | 4.5s | 0.00% | **3/3 (100%)** | 0.20s | 0.00% | **3/3 (100%)** | 0.74s | 0.00% | **3/3 (100%)** | 0.27s | 0.00% |
@@ -227,7 +247,12 @@ Confronto dei valori medi del miglior Lower Bound (L) e Upper Bound intero (U, n
 
 Confronto dei bound medi (L, U, gap%) per ciascuna delle 15 classi rispetto a Clautiaux et al. (2012). Solver eseguiti con passaggio della soluzione iniziale Best-Upper First-Fit.
 
-| n | cl | Clautiaux et al. (2012) L | Clautiaux et al. (2012) U | Clautiaux et al. (2012) gap% | Gurobi L | Gurobi U | Gurobi gap% | CP-SAT L | CP-SAT U | CP-SAT gap% | Gurobi Optimized L | Gurobi Optimized U | Gurobi Optimized gap% |
+> **Guida alla Lettura delle Colonne**:
+> - **L medio**: Media aritmetica del miglior Lower Bound continuo/duale ottenuto.
+> - **U medio**: Media aritmetica del miglior Upper Bound intero ammissibile ottenuto (numero di bin).
+> - **gap medio (%)**: Gap percentuale relativo medio: 100 * (U - L) / U.
+
+| n | cl | Clautiaux et al. (2012) L medio | Clautiaux et al. (2012) U medio | Clautiaux et al. (2012) gap medio (%) | Gurobi L medio | Gurobi U medio | Gurobi gap medio (%) | CP-SAT L medio | CP-SAT U medio | CP-SAT gap medio (%) | Gurobi Optimized L medio | Gurobi Optimized U medio | Gurobi Optimized gap medio (%) |
 | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 50 | 1 | 13.24 | 13.24 | 0.00% | 12.67 | 12.67 | 0.00% | 12.67 | 12.67 | 0.00% | 12.67 | 12.67 | 0.00% |
 | 50 | 2 | 8.93 | 8.93 | 0.00% | 8.67 | 8.67 | 0.00% | 8.67 | 8.67 | 0.00% | 8.67 | 8.67 | 0.00% |
@@ -250,7 +275,12 @@ Confronto dei bound medi (L, U, gap%) per ciascuna delle 15 classi rispetto a Cl
 
 Confronto dei bound medi (L, U, gap%) per ciascuna delle 15 classi quando i solver partono da zero senza soluzione euristica iniziale.
 
-| n | cl | Clautiaux et al. (2012) L | Clautiaux et al. (2012) U | Clautiaux et al. (2012) gap% | Gurobi L | Gurobi U | Gurobi gap% | CP-SAT L | CP-SAT U | CP-SAT gap% | Gurobi Optimized L | Gurobi Optimized U | Gurobi Optimized gap% |
+> **Guida alla Lettura delle Colonne**:
+> - **L medio**: Media aritmetica del miglior Lower Bound continuo/duale ottenuto.
+> - **U medio**: Media aritmetica del miglior Upper Bound intero ammissibile ottenuto (numero di bin).
+> - **gap medio (%)**: Gap percentuale relativo medio: 100 * (U - L) / U.
+
+| n | cl | Clautiaux et al. (2012) L medio | Clautiaux et al. (2012) U medio | Clautiaux et al. (2012) gap medio (%) | Gurobi L medio | Gurobi U medio | Gurobi gap medio (%) | CP-SAT L medio | CP-SAT U medio | CP-SAT gap medio (%) | Gurobi Optimized L medio | Gurobi Optimized U medio | Gurobi Optimized gap medio (%) |
 | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 50 | 1 | 13.24 | 13.24 | 0.00% | 12.67 | 12.67 | 0.00% | 12.67 | 12.67 | 0.00% | 12.67 | 12.67 | 0.00% |
 | 50 | 2 | 8.93 | 8.93 | 0.00% | 8.67 | 8.67 | 0.00% | 8.67 | 8.67 | 0.00% | 8.67 | 8.67 | 0.00% |
@@ -276,7 +306,7 @@ Confronto dei bound medi (L, U, gap%) per ciascuna delle 15 classi quando i solv
 - **Warm-Start (`warm`)**: Il solver riceve la soluzione ammissibile calcolata dall'euristica Best-Upper First-Fit (`y.Start` / `x.Start` in Gurobi, `AddHint` in CP-SAT). Il Branch & Bound parte con un Upper Bound già noto fin dal secondo zero, potando subito i rami non promettenti.
 - **No-Warm (`no-warm`)**: Il solver parte completamente da zero (`warm = None`), dovendo scoprire sia le prime soluzioni ammissibili sia i bound intermedi unicamente tramite la propria esplorazione dell'albero.
 
-| Solver | Ottimi Provati (Warm vs No-Warm) | Δ Ottimi | Tempo Medio (Warm vs No-Warm) | Speedup | Gap Medio (Warm vs No-Warm) | Riduzione Gap |
+| Solver | ottimi provati (warm vs no-warm) | Δ ottimi | tempo medio (s) (warm vs no-warm) | speedup | gap medio (%) (warm vs no-warm) | riduzione gap (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Gurobi** | 22/45 vs 21/45 | **+1** | 189.40s vs 212.92s | **1.12x** | 1.80% vs 2.19% | **-0.39%** |
 | **CP-SAT** | 20/45 vs 17/45 | **+3** | 214.55s vs 233.87s | **1.09x** | 2.16% vs 3.18% | **-1.02%** |

@@ -212,16 +212,16 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
 
     # Legenda
     lines.append("### 📖 Legenda e Metodologia\n")
-    lines.append("- **n**: Numero di elementi dell'istanza (50, 100, 200).\n"
+    lines.append("- **n**: Dimensione dell'istanza / numero di oggetti (50, 100, 200).\n"
                  "- **cl**: Classe di correlazione peso-fragilità (Classi 1-5 di Clautiaux et al. 2012: 1 = CL1_1_3, 2 = CL1_1_5, 3 = CL2_1_5, 4 = CL2_3_3, 5 = CL2_3_4).\n"
                  "- **L₂**: Lower bound teorico calcolato combinando la capacità di volume e il vincolo di fragilità (Clautiaux et al. 2012).\n"
                  "- **z***: Valore del miglior ottimo globale certificato/noto nel benchmark (dimostrato da solver esatto con gap 0.00%).\n"
                  "- **UB_BU**: Upper bound (numero di bin ammissibili) ottenuto dall'euristica costruttiva Best-Upper First-Fit.\n"
-                 "- **opt**: Numero e percentuale di istanze per cui è stata **dimostrata l'ottimalità** (U = ⌈L⌉, gap = 0.00%).\n"
-                 "- **sec / ms**: Tempo medio di calcolo in secondi CPU per i solver esatti, o in millisecondi per gli algoritmi euristici.\n"
-                 "- **gap%**: Gap percentuale relativo medio residuo alla terminazione: `100 * (U - L) / U`.\n"
-                 "- **L / U**: Media del miglior Lower Bound (L) e Upper Bound intero (U) garantiti.\n"
-                 "- **Warm-Start (`warm`)**: Iniezione della soluzione euristica Best-Upper First-Fit come punto di partenza.\n"
+                 "- **ottimi (x/y, %)**: Numero di istanze in cui è stata **dimostrata l'ottimalità globale** (x) rispetto al totale delle istanze del gruppo analizzato (y), affiancato dalla percentuale di successo (100 * x / y). Nelle sintesi per dimensione y = 15 per ciascuna taglia n nei nostri test (45 totale); nel paper di Clautiaux et al. (2012) y = 225 per taglia (675 totale). Nelle tabelle di dettaglio per classe, y = 3 per i nostri solver e y = 15 per il paper.\n"
+                 "- **t medio (s)**: Tempo medio CPU di calcolo per singola istanza in secondi (media aritmetica calcolata su tutte le y istanze del gruppo, includendo i casi arrestati al Time Limit di 360s o 3600s).\n"
+                 "- **gap medio (%)**: Gap percentuale relativo medio residuo alla terminazione tra Upper Bound e Lower Bound: `100 * (U - L) / U`.\n"
+                 "- **L medio / U medio**: Media aritmetica del miglior Lower Bound continuo/duale (L) e del miglior Upper Bound intero ammissibile (U) garantiti alla terminazione.\n"
+                 "- **Warm-Start (`warm`)**: Iniezione della soluzione euristica Best-Upper First-Fit come punto di partenza (`y.Start` / `x.Start` in Gurobi, `AddHint` in CP-SAT).\n"
                  "- **No-Warm (`no-warm`)**: Risoluzione da zero (scratch), senza passare alcuna soluzione iniziale al solver.\n")
 
     # Tabella Specifica Istanze Analizzate
@@ -435,12 +435,16 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
         tbl_lines = []
         tbl_lines.append(f"### {title}\n")
         tbl_lines.append(f"{subtitle}\n")
+        tbl_lines.append("> **Guida alla Lettura delle Colonne**:\n"
+                         "> - **ottimi (x/y, %)**: Istanze chiuse all'ottimo globale certificato (x) sul totale delle istanze della dimensione (y, con y = 15 per i nostri solver, y = 225 per Clautiaux et al. 2012), con relativa percentuale di successo.\n"
+                         "> - **t medio (s)**: Tempo medio CPU di risoluzione in secondi per singola istanza (media aritmetica calcolata su tutte le y istanze, inclusi i timeout a 360s per noi e 3600s per il paper).\n"
+                         "> - **gap medio (%)**: Gap percentuale relativo medio residuo alla terminazione: 100 * (U - L) / U.\n")
 
-        headers = ["Dimensione (n)", "Clautiaux et al. (2012) opt (%)", "Clautiaux et al. (2012) sec", "Clautiaux et al. (2012) gap%"]
+        headers = ["Dimensione (n)", "Clautiaux et al. (2012) ottimi (x/y, %)", "Clautiaux et al. (2012) t medio (s)", "Clautiaux et al. (2012) gap medio (%)"]
         for k in target_keys:
             s_name = k.replace("_no_warm", "").replace("_warm", "")
             s_short = SOLVER_SHORT_NAMES.get(s_name, s_name)
-            headers.extend([f"{s_short} opt (%)", f"{s_short} sec", f"{s_short} gap%"])
+            headers.extend([f"{s_short} ottimi (x/y, %)", f"{s_short} t medio (s)", f"{s_short} gap medio (%)"])
 
         tbl_lines.append("| " + " | ".join(headers) + " |")
         tbl_lines.append("| " + " | ".join([":---:" if i == 0 else "---:" for i in range(len(headers))]) + " |")
@@ -510,12 +514,16 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
         tbl_lines = []
         tbl_lines.append(f"### {title}\n")
         tbl_lines.append(f"{subtitle}\n")
+        tbl_lines.append("> **Guida alla Lettura delle Colonne**:\n"
+                         "> - **ottimi (x/y, %)**: Istanze chiuse all'ottimo certificato (x) sulle istanze totali della specifica classe (y, con y = 3 per i nostri solver, y = 15 per Clautiaux et al. 2012).\n"
+                         "> - **t medio (s)**: Tempo medio CPU di calcolo in secondi sulle istanze della classe.\n"
+                         "> - **gap medio (%)**: Gap percentuale relativo medio residuo: 100 * (U - L) / U.\n")
 
-        headers = ["n", "cl", "Clautiaux et al. (2012) opt (%)", "Clautiaux et al. (2012) sec", "Clautiaux et al. (2012) gap%"]
+        headers = ["n", "cl", "Clautiaux et al. (2012) ottimi (x/y, %)", "Clautiaux et al. (2012) t medio (s)", "Clautiaux et al. (2012) gap medio (%)"]
         for k in target_keys:
             s_name = k.replace("_no_warm", "").replace("_warm", "")
             s_short = SOLVER_SHORT_NAMES.get(s_name, s_name)
-            headers.extend([f"{s_short} opt (%)", f"{s_short} sec", f"{s_short} gap%"])
+            headers.extend([f"{s_short} ottimi (x/y, %)", f"{s_short} t medio (s)", f"{s_short} gap medio (%)"])
 
         tbl_lines.append("| " + " | ".join(headers) + " |")
         tbl_lines.append("| " + " | ".join([":---:" if i < 2 else "---:" for i in range(len(headers))]) + " |")
@@ -606,12 +614,16 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
         tbl_lines = []
         tbl_lines.append(f"### {title}\n")
         tbl_lines.append(f"{subtitle}\n")
+        tbl_lines.append("> **Guida alla Lettura delle Colonne**:\n"
+                         "> - **L medio**: Media aritmetica del miglior Lower Bound continuo/duale ottenuto.\n"
+                         "> - **U medio**: Media aritmetica del miglior Upper Bound intero ammissibile ottenuto (numero di bin).\n"
+                         "> - **gap medio (%)**: Gap percentuale relativo medio: 100 * (U - L) / U.\n")
 
-        headers = ["n", "cl", "Clautiaux et al. (2012) L", "Clautiaux et al. (2012) U", "Clautiaux et al. (2012) gap%"]
+        headers = ["n", "cl", "Clautiaux et al. (2012) L medio", "Clautiaux et al. (2012) U medio", "Clautiaux et al. (2012) gap medio (%)"]
         for k in target_keys:
             s_name = k.replace("_no_warm", "").replace("_warm", "")
             s_short = SOLVER_SHORT_NAMES.get(s_name, s_name)
-            headers.extend([f"{s_short} L", f"{s_short} U", f"{s_short} gap%"])
+            headers.extend([f"{s_short} L medio", f"{s_short} U medio", f"{s_short} gap medio (%)"])
 
         tbl_lines.append("| " + " | ".join(headers) + " |")
         tbl_lines.append("| " + " | ".join([":---:" if i < 2 else "---:" for i in range(len(headers))]) + " |")
@@ -677,7 +689,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
         lines.append("- **Warm-Start (`warm`)**: Il solver riceve la soluzione ammissibile calcolata dall'euristica Best-Upper First-Fit (`y.Start` / `x.Start` in Gurobi, `AddHint` in CP-SAT). Il Branch & Bound parte con un Upper Bound già noto fin dal secondo zero, potando subito i rami non promettenti.\n"
                      "- **No-Warm (`no-warm`)**: Il solver parte completamente da zero (`warm = None`), dovendo scoprire sia le prime soluzioni ammissibili sia i bound intermedi unicamente tramite la propria esplorazione dell'albero.\n")
 
-        headers_s3 = ["Solver", "Ottimi Provati (Warm vs No-Warm)", "Δ Ottimi", "Tempo Medio (Warm vs No-Warm)", "Speedup", "Gap Medio (Warm vs No-Warm)", "Riduzione Gap"]
+        headers_s3 = ["Solver", "ottimi provati (warm vs no-warm)", "Δ ottimi", "tempo medio (s) (warm vs no-warm)", "speedup", "gap medio (%) (warm vs no-warm)", "riduzione gap (%)"]
         lines.append("| " + " | ".join(headers_s3) + " |")
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
 
