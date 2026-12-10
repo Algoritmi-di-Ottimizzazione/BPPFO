@@ -138,7 +138,7 @@ The resulting report is automatically formatted and saved to `results/comparison
 ## 👥 Authors
 
 * **Raffaele Cimino** - *Student ID: 230564* - [GitHub](https://github.com/Rafxf04)
-* **Gianluca Scollo** - *Student ID: 187575* - [GitHub](https://github.com/GianlucaScollo)
+* **Gianluca Scollo** - *Student ID: 232385* - [GitHub](https://github.com/GianlucaScollo)
 
 ---
 *Academic project developed for study purposes.*
