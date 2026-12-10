@@ -48,9 +48,12 @@ The framework explores and benchmarks both exact mathematical programming and co
 ├── docs/
 │   └── ClautiauxDellamicoIoriKhanafer2012.pdf  # Reference research paper
 ├── results/
-│   ├── comparison_paper.md    # Generated comprehensive Markdown report vs Clautiaux et al. (2012)
-│   ├── benchmark_results*.csv # Raw benchmark execution metrics (ignored via .gitignore)
-│   └── heuristic_results.csv  # Raw heuristic benchmark metrics (ignored via .gitignore)
+│   ├── comparison_summary.md               # Cross-strategy synthesis (1 thread vs 16 threads vs --no-lb)
+│   ├── comparison_paper_threads-1.md       # Markdown report vs Clautiaux et al. (2012) (Threads=1, with LB)
+│   ├── comparison_paper_threads-16.md      # Markdown report vs Clautiaux et al. (2012) (Threads=16, with LB)
+│   ├── comparison_paper_no_lb_threads-16.md # Markdown report vs Clautiaux et al. (2012) (Threads=16, --no-lb)
+│   ├── benchmark_results*.csv              # Raw benchmark execution metrics (ignored via .gitignore)
+│   └── *_heuristics.csv                    # Raw heuristic benchmark metrics (ignored via .gitignore)
 ├── src/
 │   ├── benchmark.py           # Automated benchmark runner (warm/cold-start, resume, sharding, heuristics-only)
 │   ├── bounds.py              # Theoretical lower bounds (L1, L2)
@@ -106,12 +109,16 @@ python src/benchmark.py --preset 15 --time 30
 # Standalone heuristic benchmark (First-Fit & Best-Upper without exact solvers)
 python src/benchmark.py --heuristics-only --preset 45
 
+# Multi-thread run with unified output naming (generates .csv, .json, and _heuristics.csv)
+python src/benchmark.py --preset 45 --threads 16 --time 360 --output-files results/benchmark_results_threads-16
+
 # Multi-PC / Sharded execution (e.g., machine 1 of 2)
 python src/benchmark.py --preset 45 --shards 2 --shard 1
 ```
 
 Features:
-- **Automatic Heuristic Profiling**: Evaluates constructive heuristics (First-Fit and Best-Upper) upfront, populating `results/heuristic_results.csv` and refreshing optimality gaps when solvers certify new optima (can be skipped via `--no-heuristics`).
+- **Unified Output Naming (`--output-files`)**: Single flag specifying the base path/name for `.csv`, `.json`, and `*_heuristics.csv` output files.
+- **Automatic Heuristic Profiling**: Evaluates constructive heuristics (First-Fit and Best-Upper) upfront, populating `*_heuristics.csv` and refreshing optimality gaps when solvers certify new optima (can be skipped via `--no-heuristics`).
 - **Heuristics-Only Mode**: Standalone runner (`--heuristics-only`) benchmarking constructive heuristics in milliseconds without launching exact solvers.
 - **Automatic Resume**: Skips runs that have already been completed in existing result files.
 - **Double-Run Noise Elimination**: Automatically repeats runs that terminate in $< 2$ seconds and records $\min(t_1, t_2)$ to avoid transient OS jitter.
@@ -122,10 +129,10 @@ Features:
 Aggregates benchmark outputs (supporting sharded runs `benchmark_results_shard*.csv` and `heuristic_results.csv`) and produces an in-depth comparative Markdown report against Clautiaux et al. (2012):
 
 ```bash
-python src/compare_results.py
+python src/compare_results.py --input results/benchmark_results_threads-16.csv --markdown results/comparison_paper_threads-16.md
 ```
 
-The resulting report is automatically formatted and saved to `results/comparison_paper.md`, featuring:
+The resulting report is automatically formatted and saved to the specified Markdown file (default: `results/comparison_paper.md`), featuring:
 - **Instance Mapping Table**: Parameters ($W1, W2, W4$, $C$), theoretical bounds ($L_2$), certified optima ($z^*$), and Best-Upper heuristic results for all 45 benchmark instances.
 - **Heuristic Performance Analysis**: Sub-millisecond runtime profiles, average Upper Bounds ($UB$), and percentage gap evaluations from both theoretical bound $L_2$ and known optima $z^*$.
 - **Global Synthesis Tables**: Aggregated performance by size ($n=50, 100, 200$) and overall totals for both Warm-Start and No-Warm-Start configurations.

@@ -224,7 +224,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
                  "- **Warm-Start (`warm`)**: Iniezione della soluzione euristica Best-Upper First-Fit come punto di partenza (`y.Start` / `x.Start` in Gurobi, `AddHint` in CP-SAT).\n"
                  "- **No-Warm (`no-warm`)**: Risoluzione da zero (scratch), senza passare alcuna soluzione iniziale al solver.\n")
 
-    # Tabella Specifica Istanze Analizzate
+    # Detailed table of analyzed instances
     if unique_instances:
         lines.append("### 📋 Specifiche e Mappatura delle 45 Istanze Analizzate\n")
         lines.append("La seguente tabella riporta per ciascuna delle 45 istanze del benchmark le dimensioni, i parametri del generatore di Clautiaux et al. (2012), la classe `cl` corrispondente, i bound teorici, l'ottimo globale noto se certificato e i risultati dell'euristica costruttiva Best-Upper First-Fit:\n")
@@ -273,7 +273,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
     groups = sorted(PAPER_CPLEX_RESULTS.keys())
     n_groups = [50, 100, 200]
 
-    # Pre-calcolo aggregazioni per n e totali dei solver esatti
+    # Pre-compute aggregations by n and totals for exact solvers
     agg_by_n = {
         n_val: {
             "paper": {"opt": 0, "total": 0, "sec_sum": 0.0, "gap_sum": 0.0},
@@ -311,7 +311,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
                     target["u_sum"] += st["U"] * st["count"]
 
     # ----------------------------------------------------
-    # SEZIONE 1: ANALISI SPERIMENTALE DELL'ALGORITMO EURISTICO (BEST-UPPER FIRST-FIT)
+    # SECTION 1: EXPERIMENTAL ANALYSIS OF CONSTRUCTIVE HEURISTIC (BEST-UPPER FIRST-FIT)
     # ----------------------------------------------------
     if heuristic_data:
         lines.append("## 1. Analisi Sperimentale dell'Algoritmo Euristico (Best-Upper First-Fit)\n")
@@ -323,7 +323,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
                      "  - **Gap percentuale da Lower Bound L₂**: `100 * (UB - L₂) / UB`.\n"
                      "  - **Gap percentuale dall'ottimo noto** (z*): `100 * (UB - z*) / z*` (calcolato esclusivamente sulle 30 istanze in cui l'ottimo globale z* è stato certificato dai solver esatti con gap 0.00%).\n")
 
-        # Tabella 1.1: Aggregato per Dimensione (n) e Totale
+        # Table 1.1: Aggregated by Size (n) and Total
         lines.append("### 1.1 Sintesi Prestazioni Euristiche per Dimensione (n) e Totale Globale\n")
         lines.append("Confronto aggregato dei tempi di esecuzione, della qualità delle soluzioni e dei gap percentuali rispetto a L₂ e z*:\n")
 
@@ -379,7 +379,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
         lines.append("| " + " | ".join(tot_row_h) + " |")
         lines.append("\n")
 
-        # Tabella 1.2: Dettaglio per Classe (n, cl)
+        # Table 1.2: Breakdown by Class (n, cl)
         lines.append("### 1.2 Dettaglio Prestazioni Euristiche per Classe (n, cl)\n")
         lines.append("Valori medi su ciascuna delle 15 classi di correlazione del benchmark (3 istanze per classe):\n")
 
@@ -417,14 +417,14 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
             lines.append("| " + " | ".join(row_cl) + " |")
         lines.append("\n")
 
-        # Evidenze Sperimentali Sezione 1
+        # Key Experimental Findings - Section 1
         lines.append("### 💡 Evidenze Sperimentali Chiave sull'Algoritmo Euristico\n")
         lines.append(f"- **Efficienza Computazionale Sub-Millisecondo**: L'algoritmo costruttivo Best-Upper First-Fit opera in tempi computazionalmente trascurabili: completa l'esecuzione in media in appena **{tot_t_bu:.3f} ms** sull'intero dataset (variando da 0.19 ms per n = 50 a 2.55 ms per n = 200).\n"
                      f"- **Qualità delle Soluzioni Rispetto al Lower Bound (L₂)**: L'euristica Best-Upper First-Fit garantisce una notevole precisione, con un gap percentuale medio dal bound teorico L₂ di appena il **{tot_gap_l2_bu:.2f}%** complessivo (2.27% per n = 50, 3.51% per n = 100 e 2.95% per n = 200).\n"
                      f"- **Accuratezza rispetto all'ottimo globale noto** (z*): Sulle 30 istanze in cui l'ottimo globale z* è certificato, Best-Upper First-Fit si attesta a un gap medio di appena il **{tot_gap_opt_bu:.2f}%** dall'ottimo teorico (1.88% per n = 50, 2.96% per n = 100, e 1.45% per n = 200), chiudendo all'ottimo esatto (gap = 0.00%) diverse istanze delle classi facili cl = 1, 2 già all'istante iniziale.\n"
                      f"- **Valore Architetturale del Warm-Start**: Con un costo di generazione di soli ~1.15 millisecondi, iniettare la soluzione Best-Upper First-Fit nel Branch & Bound dei solver esatti fornisce un Upper Bound di provata qualità che elimina alla radice ampie porzioni dell'albero di ricerca senza alcun overhead percepibile.\n\n")
     # ----------------------------------------------------
-    # SEZIONE 2: SINTESI GLOBALE SOLVERS ESATTI
+    # SECTION 2: GLOBAL SUMMARY OF EXACT SOLVERS
     # ----------------------------------------------------
     lines.append("## 2. Sintesi Globale Solvers Esatti: Risultati Aggregati per Dimensione (n) e Totale\n")
 
@@ -508,7 +508,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
         ))
 
     # ----------------------------------------------------
-    # SEZIONE 3: CONFRONTO DETTAGLIATO PER CLASSE
+    # SECTION 3: DETAILED COMPARISON BY CLASS
     # ----------------------------------------------------
     def render_class_table(target_keys, title, subtitle):
         tbl_lines = []
@@ -571,7 +571,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
             "Risoluzione delle stesse classi partendo completamente da zero, senza passare la soluzione euristica iniziale."
         ))
 
-    # Evidenze Sperimentali Sezione 3
+    # Key Experimental Findings - Section 3
     lines.append("### 💡 Evidenze Sperimentali Chiave (Confronto con Clautiaux et al. 2012)\n")
     if warm_keys:
         best_solver_key = max(warm_keys, key=lambda k: (total_solvers[k]["opt"], -total_solvers[k]["time_sum"]))
@@ -608,7 +608,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
     lines.append("\n")
 
     # ----------------------------------------------------
-    # SEZIONE 4: CONFRONTO DETTAGLIATO BOUND MEDI (L, U, GAP%)
+    # SECTION 4: DETAILED BOUNDS COMPARISON (L, U, GAP%)
     # ----------------------------------------------------
     def render_bounds_table(target_keys, title, subtitle):
         tbl_lines = []
@@ -671,7 +671,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
         ))
 
     # ----------------------------------------------------
-    # SEZIONE 5: VALUTAZIONE IMPATTO WARM-START
+    # SECTION 5: WARM-START IMPACT EVALUATION
     # ----------------------------------------------------
     solvers_with_both_modes = []
     base_solvers = set()
