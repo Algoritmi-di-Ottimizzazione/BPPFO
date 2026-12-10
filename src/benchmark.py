@@ -546,10 +546,8 @@ def main():
                         help="Threads per solver (default: 1 for deterministic paper comparison; 0 = all available)")
     parser.add_argument("--no-lb", action="store_true", help="Do not pass initial lower bound to solvers")
     parser.add_argument("--no-resume", action="store_true", help="Overwrite results and do not skip already computed runs")
-    parser.add_argument("--output-csv", default=None,
-                        help="Path to output CSV file (default: results/benchmark_results.csv or benchmark_results_shardX.csv)")
-    parser.add_argument("--output-json", default=None,
-                        help="Path to output JSON file (default: results/benchmark_results.json or benchmark_results_shardX.json)")
+    parser.add_argument("--output-files", default=None,
+                        help="Base path/name for output CSV and JSON files (default: results/benchmark_results or results/benchmark_results_shardX)")
 
     args = parser.parse_args()
 
@@ -586,31 +584,26 @@ def main():
         valid_files = valid_files[(args.shard - 1)::args.shards]
         print(f"[*] Shard {args.shard}/{args.shards} selected: {len(valid_files)} instances assigned to this machine.")
 
+    # Determine output file paths
+    if args.output_files is None:
+        if args.shards > 1:
+            base_out = ROOT_DIR / "results" / f"benchmark_results_shard{args.shard}"
+        else:
+            base_out = ROOT_DIR / "results" / "benchmark_results"
+    else:
+        base_out = Path(args.output_files)
+
+    out_csv = str(base_out.with_suffix(".csv"))
+    out_json = str(base_out.with_suffix(".json"))
+    h_csv = str(base_out.parent / f"{base_out.stem}_heuristics.csv")
+
     # Run constructive heuristics benchmark automatically (fast sub-millisecond evaluation)
-    h_csv = str(ROOT_DIR / "results" / "heuristic_results.csv")
     if not args.no_heuristics:
         run_heuristics_benchmark(valid_files, h_csv)
 
     # Handle heuristics-only execution
     if args.heuristics_only:
         return
-
-    # Determine output file paths
-    if args.output_csv is None:
-        if args.shards > 1:
-            out_csv = str(ROOT_DIR / "results" / f"benchmark_results_shard{args.shard}.csv")
-        else:
-            out_csv = str(ROOT_DIR / "results" / "benchmark_results.csv")
-    else:
-        out_csv = args.output_csv
-
-    if args.output_json is None:
-        if args.shards > 1:
-            out_json = str(ROOT_DIR / "results" / f"benchmark_results_shard{args.shard}.json")
-        else:
-            out_json = str(ROOT_DIR / "results" / "benchmark_results.json")
-    else:
-        out_json = args.output_json
 
     # Run exact solvers benchmark
     run_benchmark(
