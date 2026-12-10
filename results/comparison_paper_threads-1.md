@@ -70,7 +70,6 @@ La seguente tabella riporta per ciascuna delle 45 istanze del benchmark le dimen
 | 44 | `N3C2W2_CL2_3_4_A.BPPFI` | 200 | **cl = 5** | W2 [20, 100] | 120 | 41 | - | 42 | 2.35 ms | 2.38% | - |
 | 45 | `N3C3W4_CL2_3_4_A.BPPFI` | 200 | **cl = 5** | W4 [30, 100] | 150 | 38 | - | 39 | 2.31 ms | 2.56% | - |
 
-
 ## 1. Analisi Sperimentale dell'Algoritmo Euristico (Best-Upper First-Fit)
 
 Questa sezione documenta le prestazioni empiriche dell'algoritmo costruttivo euristico sviluppato per il BPPFO: **Best-Upper First-Fit**.
@@ -92,7 +91,6 @@ Confronto aggregato dei tempi di esecuzione, della qualità delle soluzioni e de
 | **n = 100** | 15 | 12/15 | 22.00 | 0.696 ms | **3.51%** | **2.96%** |
 | **n = 200** | 15 | 3/15 | 43.87 | 2.549 ms | **2.95%** | **1.45%** |
 | **TOTALE GLOBALE** | **45** | **30/45** | **25.60** | **1.147 ms** | **2.91%** | **2.27%** |
-
 
 ### 1.2 Dettaglio Prestazioni Euristiche per Classe (n, cl)
 
@@ -116,14 +114,12 @@ Valori medi su ciascuna delle 15 classi di correlazione del benchmark (3 istanze
 | 200 | 4 | 45.00 | 45.00 (1/3) | 46.33 | 2.442 ms | **2.90%** | **2.22%** |
 | 200 | 5 | 39.33 | - | 40.33 | 2.281 ms | **2.48%** | **-** |
 
-
 ### 💡 Evidenze Sperimentali Chiave sull'Algoritmo Euristico
 
 - **Efficienza Computazionale Sub-Millisecondo**: L'algoritmo costruttivo Best-Upper First-Fit opera in tempi computazionalmente trascurabili: completa l'esecuzione in media in appena **1.147 ms** sull'intero dataset (variando da 0.19 ms per n = 50 a 2.55 ms per n = 200).
 - **Qualità delle Soluzioni Rispetto al Lower Bound (L₂)**: L'euristica Best-Upper First-Fit garantisce una notevole precisione, con un gap percentuale medio dal bound teorico L₂ di appena il **2.91%** complessivo (2.27% per n = 50, 3.51% per n = 100 e 2.95% per n = 200).
 - **Accuratezza rispetto all'ottimo globale noto** (z*): Sulle 30 istanze in cui l'ottimo globale z* è certificato, Best-Upper First-Fit si attesta a un gap medio di appena il **2.27%** dall'ottimo teorico (1.88% per n = 50, 2.96% per n = 100, e 1.45% per n = 200), chiudendo all'ottimo esatto (gap = 0.00%) diverse istanze delle classi facili cl = 1, 2 già all'istante iniziale.
 - **Valore Architetturale del Warm-Start**: Con un costo di generazione di soli ~1.15 millisecondi, iniettare la soluzione Best-Upper First-Fit nel Branch & Bound dei solver esatti fornisce un Upper Bound di provata qualità che elimina alla radice ampie porzioni dell'albero di ricerca senza alcun overhead percepibile.
-
 
 ## 2. Sintesi Globale Solvers Esatti: Risultati Aggregati per Dimensione (n) e Totale
 
@@ -143,7 +139,6 @@ Confronto complessivo per taglia quando i solver ricevono la soluzione iniziale 
 | **n = 200** | 2/225 (0.9%) | 3572.0s | 4.13% | **1/15 (6.7%)** | 336.23s | 2.42% | **1/15 (6.7%)** | 336.59s | 2.95% | **3/15 (20.0%)** | 292.97s | 2.28% |
 | **TOTALE COMPLESSIVO** | **330/675 (48.9%)** | **1954.0s** | **2.20%** | **22/45 (48.9%)** | **189.40s** | **1.80%** | **20/45 (44.4%)** | **214.55s** | **2.16%** | **27/45 (60.0%)** | **156.74s** | **1.36%** |
 
-
 ### 2.2 Sintesi Senza Warm-Start (Risoluzione da Zero / From Scratch)
 
 Confronto complessivo per taglia quando i solver partono senza alcuna soluzione iniziale.
@@ -159,7 +154,6 @@ Confronto complessivo per taglia quando i solver partono senza alcuna soluzione 
 | **n = 100** | 106/225 (47.1%) | 2210.6s | 2.35% | **7/15 (46.7%)** | 241.93s | 2.52% | **4/15 (26.7%)** | 289.99s | 3.30% | **5/15 (33.3%)** | 261.49s | 3.03% |
 | **n = 200** | 2/225 (0.9%) | 3572.0s | 4.13% | **0/15 (0.0%)** | 360.20s | 3.49% | **0/15 (0.0%)** | 360.28s | 5.12% | **0/15 (0.0%)** | 360.20s | 3.62% |
 | **TOTALE COMPLESSIVO** | **330/675 (48.9%)** | **1954.0s** | **2.20%** | **21/45 (46.7%)** | **212.92s** | **2.19%** | **17/45 (37.8%)** | **233.87s** | **3.18%** | **19/45 (42.2%)** | **217.25s** | **2.40%** |
-
 
 ## 3. Dettaglio per Classe: Confronto con Clautiaux et al. (2012)
 
@@ -190,7 +184,6 @@ Confronto dettagliato per ciascuna delle 15 classi rispetto ai risultati pubblic
 | 200 | 4 | 0/45 (0%) | 3600.1s | 4.33% | **0/3 (0%)** | 360.27s | 2.90% | **0/3 (0%)** | 360.29s | 2.90% | **1/3 (33%)** | 245.46s | 2.18% |
 | 200 | 5 | 0/45 (0%) | 3600.1s | 4.53% | **0/3 (0%)** | 360.21s | 2.48% | **0/3 (0%)** | 360.26s | 2.48% | **0/3 (0%)** | 360.22s | 2.48% |
 
-
 ### 3.2 Modalità da Zero (Senza Warm-Start / From Scratch)
 
 Risoluzione delle stesse classi partendo completamente da zero, senza passare la soluzione euristica iniziale.
@@ -218,7 +211,6 @@ Risoluzione delle stesse classi partendo completamente da zero, senza passare la
 | 200 | 4 | 0/45 (0%) | 3600.1s | 4.33% | **0/3 (0%)** | 360.23s | 2.90% | **0/3 (0%)** | 360.34s | 5.62% | **0/3 (0%)** | 360.24s | 4.26% |
 | 200 | 5 | 0/45 (0%) | 3600.1s | 4.53% | **0/3 (0%)** | 360.20s | 4.84% | **0/3 (0%)** | 360.29s | 4.84% | **0/3 (0%)** | 360.20s | 4.03% |
 
-
 ### 💡 Evidenze Sperimentali Chiave (Confronto con Clautiaux et al. 2012)
 
 - **Efficacia Globale vs Clautiaux et al. (2012)**: Con Time Limit di soli 360s (rispetto ai 3600s di CPLEX in Clautiaux et al.), **Gurobi Optimized** certifica l'ottimo su **27/45 istanze (60.0%)** contro **330/675 istanze (48.9%)** di Clautiaux et al. (2012), con un tempo medio di **156.74s** (oltre 12.5x più veloce dei 1954.0s di riferimento) e un gap medio residuo di appena **1.36%** (contro il 2.20% di Clautiaux et al.).
@@ -236,8 +228,6 @@ Risoluzione delle stesse classi partendo completamente da zero, senza passare la
 - **Confronto tra Paradigmi: MIP Standard (Gurobi), Constraint Programming (CP-SAT) e MIP Ottimizzato (Gurobi Optimized)**:
   - **CP-SAT vs Gurobi (MIP Standard)**: Sulle istanze piccole (n = 50) entrambi certificano 14/15 ottimi (93.3%), ma all'aumentare della taglia (n = 100) il Branch & Cut di Gurobi basato sul rilassamento continuo LP contrae il gap in modo più incisivo (gap medio 2.43% con 7 ottimi vs gap 2.98% con 5 ottimi di CP-SAT).
   - **Il Salto di Qualità con Gurobi Optimized (`gurobi_opt`)**: L'iniezione del Lower Bound iniziale esplicito, la rottura delle simmetrie e l'ordinamento rigoroso degli oggetti consentono a Gurobi Optimized di superare nettamente sia il MIP standard sia CP-SAT: raggiunge il 100.0% di ottimi su n = 50 (15/15), il 60.0% su n = 100 (9/15 con gap ridotto all'1.79%) e il 20.0% su n = 200 (3/15 con gap 2.28%), abbattendo il tempo medio a soli 156.74s.
-
-
 
 ## 4. Confronto Dettagliato Bound: Medie di Lower Bound (L), Upper Bound (U) e Gap per Classe
 
@@ -270,7 +260,6 @@ Confronto dei bound medi (L, U, gap%) per ciascuna delle 15 classi rispetto a Cl
 | 200 | 4 | 44.44 | 46.44 | 4.33% | 45.00 | 46.33 | 2.90% | 45.00 | 46.33 | 2.90% | 45.00 | 46.00 | 2.18% |
 | 200 | 5 | 39.11 | 40.98 | 4.53% | 39.33 | 40.33 | 2.48% | 39.33 | 40.33 | 2.48% | 39.33 | 40.33 | 2.48% |
 
-
 ### 4.2 Bound Medi in Modalità da Zero (Senza Warm-Start / From Scratch)
 
 Confronto dei bound medi (L, U, gap%) per ciascuna delle 15 classi quando i solver partono da zero senza soluzione euristica iniziale.
@@ -297,7 +286,6 @@ Confronto dei bound medi (L, U, gap%) per ciascuna delle 15 classi quando i solv
 | 200 | 3 | 44.82 | 46.89 | 4.42% | 46.00 | 47.67 | 3.50% | 46.00 | 48.67 | 5.50% | 46.00 | 48.00 | 4.17% |
 | 200 | 4 | 44.44 | 46.44 | 4.33% | 45.00 | 46.33 | 2.90% | 45.00 | 47.67 | 5.62% | 45.00 | 47.00 | 4.26% |
 | 200 | 5 | 39.11 | 40.98 | 4.53% | 39.33 | 41.33 | 4.84% | 39.33 | 41.33 | 4.84% | 39.33 | 41.00 | 4.03% |
-
 
 ## 5. Valutazione dell'Impatto del Warm-Start: Iniezione Soluzione Iniziale (Best-Upper First-Fit) vs Partenza da Zero
 
