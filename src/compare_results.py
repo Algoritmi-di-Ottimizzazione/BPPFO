@@ -43,9 +43,11 @@ PAPER_CPLEX_RESULTS = {
 
 
 def sort_solver_keys(keys):
-    """Sorts keys so that solvers are grouped and warm comes before no_warm in identical order."""
+    """Sort solver keys so that warm runs precede no-warm runs in a consistent solver order."""
+    # Fixed display priority for known solver variants
     solver_order = {"gurobi": 0, "cpsat": 1, "gurobi_opt": 2, "cpsat_opt": 3}
     def key_tuple(k):
+        # Assign warm-start keys priority 0 and cold-start (no-warm) keys priority 1
         for mode_suffix, m_idx in [("_no_warm", 1), ("_warm", 0)]:
             if k.endswith(mode_suffix):
                 s_name = k[:-len(mode_suffix)]
@@ -55,10 +57,16 @@ def sort_solver_keys(keys):
 
 
 def format_col_name(k):
+    """Convert an internal solver-mode key into a human-readable column label."""
     return k.replace("_no_warm", " (no-warm)").replace("_warm", " (warm)")
 
 
 def load_benchmark_data(csv_paths):
+    """Load and merge exact-solver benchmark rows from one or more CSV files.
+
+    Deduplicates runs by (instance, solver, mode) across merged shard files and
+    groups parsed rows by (n, class) and solver-mode key.
+    """
     if isinstance(csv_paths, (str, Path)):
         csv_paths = [csv_paths]
 
@@ -83,6 +91,7 @@ def load_benchmark_data(csv_paths):
                 if not inst or not solver:
                     continue
 
+                # Cache per-instance metadata the first time this instance is encountered
                 if inst not in unique_instances:
                     unique_instances[inst] = {
                         "instance": inst,
@@ -96,6 +105,7 @@ def load_benchmark_data(csv_paths):
                         "UB_first_fit": row.get("UB_first_fit", "-"),
                     }
 
+                # Deduplicate identical (instance, solver, mode) entries across shards
                 mode = row.get("mode") or "warm"
                 run_id = (inst, solver, mode)
                 if run_id in seen_runs:
@@ -108,6 +118,7 @@ def load_benchmark_data(csv_paths):
                 if key not in all_keys:
                     all_keys.append(key)
 
+                # Cast numeric and boolean fields (using -1.0 as sentinel for missing values)
                 row["sol_n_bin"] = float(row["sol_n_bin"]) if row.get("sol_n_bin") else -1.0
                 row["l_bound"] = float(row["l_bound"]) if row.get("l_bound") else -1.0
                 row["gap"] = float(row["gap"]) if row.get("gap") else -1.0
@@ -159,6 +170,7 @@ def load_heuristic_data(csv_path):
 
 
 def compute_group_stats(rows):
+    """Aggregate average lower/upper bounds, gap, runtime, and optimality count for a row group."""
     if not rows:
         return {
             "L": 0.0, "U": 0.0, "gap": 0.0, "sec": 0.0,
@@ -166,6 +178,7 @@ def compute_group_stats(rows):
         }
 
     count = len(rows)
+    # Exclude sentinel values (-1.0) representing unavailable bounds or solutions
     valid_l = [r["l_bound"] for r in rows if r["l_bound"] >= 0]
     valid_u = [r["sol_n_bin"] for r in rows if r["sol_n_bin"] > 0]
     valid_gaps = [r["gap"] for r in rows if r["gap"] >= 0]
@@ -188,6 +201,7 @@ def compute_group_stats(rows):
     }
 
 
+# Display names used in Markdown report tables and narrative highlights
 SOLVER_FORMAL_NAMES = {
     "gurobi": "Gurobi (MIP standard)",
     "cpsat": "OR-Tools CP-SAT",
@@ -204,13 +218,14 @@ SOLVER_SHORT_NAMES = {
 
 
 def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=None, markdown_out=None):
+    """Build the Markdown comparison report against Clautiaux et al. (2012) and optionally save it."""
     lines = []
 
+    # Report header and benchmark conditions summary
     lines.append("# 📊 BPPFO - Report Sperimentale di Confronto vs Clautiaux et al. (2012)\n")
     lines.append("> **Riferimento Letteratura**: *F. Clautiaux, M. Dell'Amico, M. Iori, A. Khanafer (2012)* - *\"Lower and upper bounds for the Bin Packing Problem with Fragile Objects\"*, Discrete Applied Mathematics, 160(4-5). Risultati del modello compatto risolto su CPLEX 12 (Time Limit: 3600s su singolo processore).\n")
     lines.append("> **Condizioni di Benchmark**: 45 istanze bilanciate (3 per ciascuna delle 15 classi, coprendo W1, W2, W4). **Time Limit dei nostri solver**: 360s per istanza. **Impostazione CPU / Processore**: singolo thread (`Threads = 1`) per garantire un confronto deterministico ed equo rispetto al singolo processore di Clautiaux et al. (2012). Solvers eseguiti sia con **Warm-Start** (soluzione euristica iniziale da Best-Upper First-Fit) sia **Senza Warm-Start** (risoluzione da zero).\n")
 
-    # Legenda
     lines.append("### 📖 Legenda e Metodologia\n")
     lines.append("- **n**: Dimensione dell'istanza / numero di oggetti (50, 100, 200).\n"
                  "- **cl**: Classe di correlazione peso-fragilità (Classi 1-5 di Clautiaux et al. 2012: 1 = CL1_1_3, 2 = CL1_1_5, 3 = CL2_1_5, 4 = CL2_3_3, 5 = CL2_3_4).\n"
@@ -356,7 +371,6 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
             ]
             lines.append("| " + " | ".join(row_n) + " |")
 
-        # Riga Totale Globale Euristiche
         all_h = list(heuristic_data.values())
         tot_all = len(all_h)
         all_opt_known = [h for h in all_h if h["is_opt_known"]]
@@ -428,10 +442,12 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
     # ----------------------------------------------------
     lines.append("## 2. Sintesi Globale Solvers Esatti: Risultati Aggregati per Dimensione (n) e Totale\n")
 
+    # Separate warm-start and cold-start (no-warm) solver keys
     warm_keys = [k for k in keys if k.endswith("_warm") and not k.endswith("_no_warm")]
     no_warm_keys = [k for k in keys if k.endswith("_no_warm")]
 
     def render_summary_table(target_keys, title, subtitle):
+        """Render a summary Markdown table aggregated by instance size (n) with a global total row."""
         tbl_lines = []
         tbl_lines.append(f"### {title}\n")
         tbl_lines.append(f"{subtitle}\n")
@@ -471,7 +487,6 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
                     row.extend(["-", "-", "-"])
             tbl_lines.append("| " + " | ".join(row) + " |")
 
-        # Riga Totale Complessivo
         tot_p_pct = (total_paper["opt"] / total_paper["total"]) * 100
         tot_p_gap = total_paper["gap_sum"] / 15.0
         tot_row = [
@@ -511,6 +526,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
     # SECTION 3: DETAILED COMPARISON BY CLASS
     # ----------------------------------------------------
     def render_class_table(target_keys, title, subtitle):
+        """Render a per-(n, class) comparison table of optimal counts, runtimes, and residual gaps."""
         tbl_lines = []
         tbl_lines.append(f"### {title}\n")
         tbl_lines.append(f"{subtitle}\n")
@@ -574,6 +590,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
     # Key Experimental Findings - Section 3
     lines.append("### 💡 Evidenze Sperimentali Chiave (Confronto con Clautiaux et al. 2012)\n")
     if warm_keys:
+        # Rank warm-start solvers by optimality count first, then lowest cumulative runtime
         best_solver_key = max(warm_keys, key=lambda k: (total_solvers[k]["opt"], -total_solvers[k]["time_sum"]))
         best_name = best_solver_key.replace("_no_warm", "").replace("_warm", "")
         best_label = SOLVER_SHORT_NAMES.get(best_name, best_name)
@@ -611,6 +628,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
     # SECTION 4: DETAILED BOUNDS COMPARISON (L, U, GAP%)
     # ----------------------------------------------------
     def render_bounds_table(target_keys, title, subtitle):
+        """Render a per-(n, class) table comparing average lower bounds, upper bounds, and gaps."""
         tbl_lines = []
         tbl_lines.append(f"### {title}\n")
         tbl_lines.append(f"{subtitle}\n")
@@ -673,6 +691,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
     # ----------------------------------------------------
     # SECTION 5: WARM-START IMPACT EVALUATION
     # ----------------------------------------------------
+    # Identify solvers that have both warm-start and no-warm results available
     solvers_with_both_modes = []
     base_solvers = set()
     for k in keys:
@@ -735,6 +754,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
         for ci in comment_insights:
             lines.append(ci + "\n")
 
+    # Join all Markdown sections, echo to stdout, and persist to disk when requested
     content = "\n".join(lines)
     print("\n" + content + "\n")
 
@@ -746,6 +766,7 @@ def generate_comparison(grouped, keys, unique_instances=None, heuristic_data=Non
 
 
 def main():
+    """Parse CLI arguments, auto-detect benchmark CSV files, and generate the report."""
     root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Compare BPPFO benchmark with paper results.")
     parser.add_argument("--input", nargs="*", default=None,
