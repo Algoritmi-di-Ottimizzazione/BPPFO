@@ -44,25 +44,27 @@ The framework explores and benchmarks both exact mathematical programming and co
 
 ```text
 ├── data/
-│   └── InstancesBPPFO/        # 675 benchmark instances (N1=50, N2=100, N3=200, Classes 1-5)
+│   └── InstancesBPPFO/                         # 675 benchmark instances (N1=50, N2=100, N3=200, Classes 1-5)
 ├── docs/
+│   ├── BPPFO_Presentation.pdf                  # Project presentation slides
+│   ├── BPPFO_report_GScollo_RCimino.pdf        # Final project report
 │   └── ClautiauxDellamicoIoriKhanafer2012.pdf  # Reference research paper
 ├── results/
-│   ├── comparison_summary.md                # Cross-strategy synthesis (1 thread vs 16 threads vs --no-lb)
-│   ├── comparison_paper_threads-1.md        # Markdown report vs Clautiaux et al. (2012) (Threads=1, with LB)
-│   ├── comparison_paper_threads-16.md       # Markdown report vs Clautiaux et al. (2012) (Threads=16, with LB)
-│   ├── comparison_paper_no_lb_threads-16.md # Markdown report vs Clautiaux et al. (2012) (Threads=16, --no-lb)
-│   ├── benchmark_results*.csv               # Raw benchmark execution metrics (ignored via .gitignore)
-│   └── *_heuristics.csv                     # Raw heuristic benchmark metrics (ignored via .gitignore)
+│   ├── comparison_summary.md                   # Cross-strategy synthesis (1 thread vs 16 threads vs --no-lb)
+│   ├── comparison_paper_threads-1.md           # Markdown report vs Clautiaux et al. (2012) (Threads=1, with LB)
+│   ├── comparison_paper_threads-16.md          # Markdown report vs Clautiaux et al. (2012) (Threads=16, with LB)
+│   ├── comparison_paper_no_lb_threads-16.md    # Markdown report vs Clautiaux et al. (2012) (Threads=16, --no-lb)
+│   ├── benchmark_results*.csv                  # Raw benchmark execution metrics (ignored via .gitignore)
+│   └── *_heuristics.csv                        # Raw heuristic benchmark metrics (ignored via .gitignore)
 ├── src/
-│   ├── benchmark.py           # Automated benchmark runner (warm/cold-start, resume, sharding, heuristics-only)
-│   ├── bounds.py              # Theoretical lower bounds (L1, L2)
-│   ├── compare_results.py     # Comparison report generator vs paper CPLEX & heuristic analysis
-│   ├── main.py                # Single instance solver CLI and inspector
-│   ├── models.py              # Data structures (Instance, Result)
-│   ├── solvers.py             # Solvers implementation (heuristics, Gurobi, CP-SAT)
-│   └── utilities.py           # File parser, solution validator, gap calculator
-├── .gitignore                 # Excludes environments, caches, and raw benchmark datasets (*.csv, *.json)
+│   ├── benchmark.py                            # Automated benchmark runner (warm/cold-start, resume, sharding, heuristics-only)
+│   ├── bounds.py                               # Theoretical lower bounds (L1, L2)
+│   ├── compare_results.py                      # Comparison report generator vs paper CPLEX & heuristic analysis
+│   ├── main.py                                 # Single instance solver CLI and inspector
+│   ├── models.py                               # Data structures (Instance, Result)
+│   ├── solvers.py                              # Solvers implementation (heuristics, Gurobi, CP-SAT)
+│   └── utilities.py                            # File parser, solution validator, gap calculator
+├── .gitignore                                  # Excludes environments, caches, and raw benchmark datasets (*.csv, *.json)
 ├── LICENSE
 └── README.md
 ```
